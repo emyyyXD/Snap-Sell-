@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap & Sell</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#152033',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle animations */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(99, 102, 241, 0.45); }
+    }
+    .ai-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    /* Custom subtle grid background */
+    .bg-grid-slate {
+      background-size: 28px 28px;
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen bg-grid-slate selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-900/80 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-wand-magic-sparkles text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-white via-slate-200 to-emerald-300 bg-clip-text text-transparent">
+            Snap & Sell 
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Snap a photo &bull; AI writes the pitch &bull; Share everywhere</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="apiSettingsBtn" type="button" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <i id="apiKeyStatusDot" class="fa-solid fa-sliders text-amber-400"></i>
+          <span id="aiProviderNavLabel">AI Settings</span>
+        </button>
+        <button id="demoSampleBtn" type="button" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-image text-emerald-400"></i>
+          <span class="hidden sm:inline">Try Sample Photo</span>
+          <span class="sm:hidden">Sample</span>
+        </button>
+        <button id="resetAllBtn" type="button" title="Reset Form" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 border border-slate-700 transition">
+          <i class="fa-solid fa-rotate-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AI Settings Modal (Gemini Cloud + Ollama Offline Local AI) -->
+  <div id="apiKeyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-white">AI Engine Settings</h3>
+            <p class="text-[11px] text-slate-400">Choose between Cloud AI, Local Ollama, or Built-In</p>
+          </div>
+        </div>
+        <button id="closeApiModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- AI Provider Tabs -->
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1.5">Select AI Provider</label>
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700">
+          <button type="button" data-provider="gemini" class="provider-tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center">
+            ☁️ Gemini
+          </button>
+          <button type="button" data-provider="ollama" class="provider-tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center">
+            🦙 Ollama
+          </button>
+          <button type="button" data-provider="builtin" class="provider-tab-btn py-2 px-2 rounded-lg text-xs font-semibold transition text-center">
+            ⚡ Built-In
+          </button>
+        </div>
+      </div>
+
+      <!-- GEMINI SETTINGS PANEL -->
+      <div id="geminiConfigPanel" class="space-y-3">
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-2">
+          <p class="font-semibold text-emerald-400">How to get a free Gemini API Key in 30 seconds:</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline hover:text-indigo-300 font-medium">Google AI Studio API Keys <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>.</li>
+            <li>Click <strong class="text-white">"Create API Key"</strong> and copy it.</li>
+            <li>Paste it below — it stays saved privately in your browser.</li>
+          </ol>
+        </div>
+
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-medium text-slate-300 mb-1.5">Google Gemini API Key</label>
+          <div class="relative">
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <button type="button" id="toggleApiKeyVisBtn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200">
+              <i class="fa-regular fa-eye text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OLLAMA OFFLINE SETTINGS PANEL -->
+      <div id="ollamaConfigPanel" class="hidden space-y-3">
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-2">
+          <p class="font-semibold text-indigo-400">Run 100% Offline on Your PC with Ollama:</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-300">
+            <li>Pull a vision model in terminal: <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">ollama pull llava</code> (or <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">llama3.2-vision</code>).</li>
+            <li>If opening this HTML file locally, allow browser access by starting Ollama with <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">OLLAMA_ORIGINS=* ollama serve</code>.</li>
+          </ol>
+        </div>
+
+        <div>
+          <label for="ollamaUrlInput" class="block text-xs font-medium text-slate-300 mb-1.5">Ollama Local Server URL</label>
+          <input type="text" id="ollamaUrlInput" placeholder="http://localhost:11434" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 text-sm text-white placeholder-slate-500 outline-none transition" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="ollamaModelInput" class="block text-xs font-medium text-slate-300">Ollama Vision Model Name</label>
+            <button type="button" id="testOllamaBtn" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              <i class="fa-solid fa-plug mr-1"></i>Test & Fetch Models
+            </button>
+          </div>
+          <input type="text" id="ollamaModelInput" list="ollamaModelsList" placeholder="llava" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 text-sm text-white placeholder-slate-500 outline-none transition" />
+          <datalist id="ollamaModelsList">
+            <option value="llava"></option>
+            <option value="llama3.2-vision"></option>
+            <option value="gemma3"></option>
+            <option value="minicpm-v"></option>
+            <option value="bakllava"></option>
+          </datalist>
+          <p id="ollamaStatusMsg" class="text-[11px] text-slate-400 mt-1.5">Recommended vision models: llava, llama3.2-vision, gemma3</p>
+        </div>
+      </div>
+
+      <!-- BUILT-IN OFFLINE PANEL -->
+      <div id="builtinConfigPanel" class="hidden space-y-2">
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5">
+          <p class="font-semibold text-emerald-400">Instant Zero-Setup Offline Engine</p>
+          <p class="text-slate-400 leading-relaxed">Works immediately in any browser without internet, API keys, or external servers. Fill in the <strong class="text-slate-200">Item Name / Quick Hint</strong> box for best results.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-700/70">
+        <button id="clearApiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-950/50 border border-transparent hover:border-rose-800/50 transition">
+          Reset
+        </button>
+        <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition">
+          Save AI Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: Upload, Details & AI Pitch Generator (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Step 1: Upload Photo -->
+        <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-500/30">1</span>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Upload Item Picture</h2>
+            </div>
+            <span id="imageStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-400">Required</span>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="dropZone" class="relative group cursor-pointer rounded-2xl border-2 border-dashed border-slate-600 hover:border-emerald-400 bg-slate-900/60 hover:bg-slate-900/90 transition-all duration-200 p-6 text-center overflow-hidden">
+            <input type="file" id="imageInput" accept="image/*" class="hidden" />
+
+            <!-- Empty State -->
+            <div id="uploadEmptyState" class="py-4 space-y-3">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 group-hover:bg-emerald-500/10 border border-slate-700 group-hover:border-emerald-500/40 flex items-center justify-center transition">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400"></i>
+              </div>
+              <div>
+                <p class="text-sm sm:text-base font-semibold text-slate-200">Tap to take a photo or upload image</p>
+                <p class="text-xs text-slate-400 mt-1">Drag & drop JPG, PNG, or WEBP here (AI will identify your item automatically)</p>
+              </div>
+            </div>
+
+            <!-- Preview State -->
+            <div id="uploadPreviewState" class="hidden relative">
+              <div class="relative mx-auto max-h-72 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-700">
+                <img id="uploadedImagePreview" alt="Item preview" class="max-h-72 w-auto object-contain" />
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  <span class="px-4 py-2 rounded-xl bg-slate-900/90 text-white text-xs font-semibold border border-slate-600 shadow-lg">
+                    <i class="fa-solid fa-camera mr-1.5 text-emerald-400"></i>Change Picture
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Item Name / Hint right below photo uploader -->
+          <div class="mt-4">
+            <label for="itemNotes" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Item Name / Quick Hint <span class="text-slate-400 font-normal">(Optional — helps offline mode or adds brand/model context)</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                <i class="fa-solid fa-box-open text-emerald-400"></i>
+              </span>
+              <input type="text" id="itemNotes" placeholder="e.g., Wireless Headphones, Vintage Denim Jacket, Gaming Mouse..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Optional Listing Details -->
+        <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/15 text-indigo-400 font-bold text-xs flex items-center justify-center border border-indigo-500/30">2</span>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Quick Details <span class="text-xs font-normal text-slate-400">(Optional)</span></h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Price -->
+            <div>
+              <label for="itemPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Price</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-tag text-emerald-400"></i>
+                </span>
+                <input type="text" id="itemPrice" placeholder="e.g., RM 85 or $45" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Condition -->
+            <div>
+              <label for="itemCondition" class="block text-xs font-medium text-slate-300 mb-1.5">Condition</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-sparkles text-indigo-400"></i>
+                </span>
+                <select id="itemCondition" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white outline-none transition appearance-none">
+                  <option value="Like New">Like New (Mint)</option>
+                  <option value="Brand New">Brand New (Sealed)</option>
+                  <option value="Pre-loved / Used">Pre-loved / Gently Used</option>
+                  <option value="Vintage / Rare">Vintage / Collectible</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-chevron-down text-xs"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Location / Delivery -->
+            <div>
+              <label for="itemLocation" class="block text-xs font-medium text-slate-300 mb-1.5">Location / Delivery</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-location-dot text-rose-400"></i>
+                </span>
+                <input type="text" id="itemLocation" placeholder="e.g., COD Raub / Postage available" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div>
+              <label for="itemContact" class="block text-xs font-medium text-slate-300 mb-1.5">Contact (WhatsApp / DM)</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                  <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                </span>
+                <input type="text" id="itemContact" placeholder="e.g., wa.me/60123456789 or DM me" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Copy Language -->
+            <div class="sm:col-span-2">
+              <label for="itemLanguage" class="block text-xs font-medium text-slate-300 mb-1.5">Sales Pitch Language</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                  <i class="fa-solid fa-language text-emerald-400"></i>
+                </span>
+                <select id="itemLanguage" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white outline-none transition appearance-none">
+                  <option value="English">English</option>
+                  <option value="Bahasa Melayu">Bahasa Melayu (Santai & Menarik)</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-chevron-down text-xs"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: AI Creative Sales Pitch Generator -->
+        <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-500/30">3</span>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">AI Creative Sales Pitch</h2>
+            </div>
+            <span id="detectedItemBadge" class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <i class="fa-solid fa-eye mr-1"></i><span id="detectedItemLabel">Item Detected</span>
+            </span>
+          </div>
+
+          <!-- Vibe / Tone Selector -->
+          <div class="mb-4">
+            <label class="block text-xs font-medium text-slate-400 mb-2">Choose Selling Vibe:</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="vibeSelector">
+              <button type="button" data-vibe="Catchy & Fun" class="vibe-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/15 text-emerald-300 transition text-center">
+                ✨ Catchy & Fun
+              </button>
+              <button type="button" data-vibe="Urgent & Deal-Focused" class="vibe-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition text-center">
+                🔥 Fast Deal
+              </button>
+              <button type="button" data-vibe="Aesthetic & Minimalist" class="vibe-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition text-center">
+                🌿 Aesthetic
+              </button>
+              <button type="button" data-vibe="Storytelling & Warm" class="vibe-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition text-center">
+                💛 Storytelling
+              </button>
+            </div>
+          </div>
+
+          <!-- Generate Button -->
+          <button id="generatePitchBtn" type="button" class="w-full py-3.5 px-5 rounded-xl font-display font-bold text-sm sm:text-base text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 hover:from-emerald-400 hover:to-indigo-500 shadow-lg shadow-emerald-500/20 ai-glow transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.99]">
+            <i id="generateBtnIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+            <span id="generateBtnText">Generate Sales Pitch from Photo</span>
+          </button>
+
+          <!-- Gentle Banner for Standalone / Offline Mode -->
+          <div id="fallbackModeBanner" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 text-xs text-amber-200">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-sparkles text-amber-400 shrink-0"></i>
+              <span>Generated with <strong>Built-In Smart Engine</strong>. Configure <strong>Ollama (Offline)</strong> or a <strong>Gemini Key</strong> in AI Settings for photo vision.</span>
+            </div>
+            <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold transition">
+              AI Settings
+            </button>
+          </div>
+
+          <!-- Generated Editable Output Box -->
+          <div class="mt-5 space-y-3.5 pt-4 border-t border-slate-700/70">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="headlineOutput" class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Catchy Hook / Headline</label>
+                <span class="text-[11px] text-slate-400"><i class="fa-solid fa-pen text-[10px] mr-1"></i>Click to edit</span>
+              </div>
+              <input type="text" id="headlineOutput" value="Upgrade Your Everyday Setup ✨" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-emerald-500 text-sm sm:text-base font-bold text-white outline-none transition" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="pitchOutput" class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Ready-to-Post Sales Sentence</label>
+                <span class="text-[11px] text-slate-400"><i class="fa-solid fa-pen text-[10px] mr-1"></i>Editable</span>
+              </div>
+              <textarea id="pitchOutput" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-indigo-500 text-sm text-slate-200 leading-relaxed outline-none transition resize-y">Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence ready for WhatsApp, Instagram, TikTok, or Facebook Marketplace!</textarea>
+            </div>
+
+            <div>
+              <label for="hashtagsOutput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Smart Hashtags</label>
+              <input type="text" id="hashtagsOutput" value="#ForSale #Preloved #GreatDeal #MustHave #ShopLocal" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-emerald-500 text-xs font-medium text-emerald-300 outline-none transition" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Promo Card Preview & One-Click Social Share (5 cols on lg) -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+        <!-- Promo Card Preview Section -->
+        <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-id-card-clip text-emerald-400"></i>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Promo Card Preview by Emy</h2>
+            </div>
+
+            <!-- Theme Switcher -->
+            <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-700" id="themeSelector">
+              <button type="button" data-theme="dark" class="theme-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition">
+                Dark Sleek
+              </button>
+              <button type="button" data-theme="minimal" class="theme-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                Minimal
+              </button>
+              <button type="button" data-theme="bold" class="theme-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">
+                Bold Promo
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Visual Promo Card DOM (Mirrors Canvas Export) -->
+          <div id="promoCardPreview" class="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-700 transition-all duration-300 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 text-white">
+            <!-- Top Badge Bar -->
+            <div class="p-4 pb-3 flex items-center justify-between gap-2">
+              <span id="cardConditionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="cardConditionText">Like New</span>
+              </span>
+
+              <span id="cardPriceBadge" class="px-3.5 py-1 rounded-xl text-sm font-extrabold tracking-tight bg-emerald-500 text-slate-950 shadow-md">
+                FOR SALE
+              </span>
+            </div>
+
+            <!-- Image Frame -->
+            <div class="px-4">
+              <div id="cardImageFrame" class="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-950/90 border border-slate-700/80 flex items-center justify-center">
+                <img id="cardImageDisplay" alt="Promo Item" class="hidden w-full h-full object-contain" />
+                <div id="cardImagePlaceholder" class="text-center p-6">
+                  <i class="fa-solid fa-image text-3xl text-slate-600 mb-2"></i>
+                  <p class="text-xs text-slate-500 font-medium">Your item photo appears here</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Copy & Footer -->
+            <div class="p-4 pt-3.5 space-y-2">
+              <h3 id="cardHeadlineText" class="font-display font-extrabold text-lg leading-snug tracking-tight">
+                Upgrade Your Everyday Setup ✨
+              </h3>
+              <p id="cardBodyText" class="text-xs leading-relaxed opacity-85 line-clamp-3">
+                Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence!
+              </p>
+
+              <!-- Footer Metadata Bar -->
+              <div id="cardFooterBar" class="pt-3 mt-2 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium opacity-90">
+                <div class="flex items-center gap-1.5 truncate max-w-[55%]">
+                  <i class="fa-solid fa-location-dot text-rose-400 shrink-0"></i>
+                  <span id="cardLocationText" class="truncate">DM for meetup / delivery</span>
+                </div>
+                <div class="flex items-center gap-1.5 truncate max-w-[42%]">
+                  <i class="fa-brands fa-whatsapp text-emerald-400 shrink-0"></i>
+                  <span id="cardContactText" class="truncate">DM to grab yours!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Promo Card Button -->
+          <button id="downloadCardBtn" type="button" class="mt-4 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-slate-700/90 hover:bg-slate-700 text-white border border-slate-600 transition flex items-center justify-center gap-2 shadow-md">
+            <i class="fa-solid fa-download text-emerald-400"></i>
+            <span>Download Promo Image (PNG)</span>
+          </button>
+        </section>
+
+        <!-- One-Click Social Media Sharing Section -->
+        <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-share-nodes text-indigo-400"></i>
+            <h2 class="font-display font-bold text-base sm:text-lg text-white">Share to Social Media</h2>
+          </div>
+          <p class="text-xs text-slate-400 mb-4">Copy your caption or share the promo card + text directly to your favorite apps.</p>
+
+          <!-- Primary Actions: Copy Caption & Native Share -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <button id="copyCaptionBtn" type="button" class="py-3 px-4 rounded-xl font-semibold text-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center gap-2">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copy Caption</span>
+            </button>
+
+            <button id="nativeShareBtn" type="button" class="py-3 px-4 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>Share Card + Text</span>
+            </button>
+          </div>
+
+          <!-- Direct Platform Quick-Share Buttons -->
+          <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-700/70">
+            <button type="button" data-platform="whatsapp" class="social-share-btn py-2.5 px-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>WhatsApp</span>
+            </button>
+
+            <button type="button" data-platform="telegram" class="social-share-btn py-2.5 px-2 rounded-xl bg-[#229ED9]/15 hover:bg-[#229ED9]/25 border border-[#229ED9]/30 text-[#38bdf8] text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-brands fa-telegram text-base"></i>
+              <span>Telegram</span>
+            </button>
+
+            <button type="button" data-platform="facebook" class="social-share-btn py-2.5 px-2 rounded-xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/30 text-[#60a5fa] text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-brands fa-facebook text-base"></i>
+              <span>Facebook</span>
+            </button>
+
+            <button type="button" data-platform="twitter" class="social-share-btn py-2.5 px-2 rounded-xl bg-slate-700/50 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-brands fa-x-twitter text-base"></i>
+              <span>X / Post</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Hidden Offscreen Canvas for High-Res Promo Card Rendering -->
+  <canvas id="exportCanvas" class="hidden"></canvas>
+
+  <script>
+    /**
+     * Snap & Sell AI — Standalone Social Media Item Seller & Promo Card Generator
+     * Supports Multi-Mode AI:
+     * 1) Live Google Gemini Vision API (via user's saved API key or sandbox environment)
+     * 2) Local Offline Ollama Vision API (http://localhost:11434 with llava / llama3.2-vision / gemma3)
+     * 3) Built-In Smart Creative Pitch Generator (works 100% offline in English & Bahasa Melayu)
+     */
+
+    const STORAGE_KEY_API = 'snapsell_gemini_api_key';
+    const STORAGE_KEY_PROVIDER = 'snapsell_ai_provider';
+    const STORAGE_KEY_OLLAMA_URL = 'snapsell_ollama_url';
+    const STORAGE_KEY_OLLAMA_MODEL = 'snapsell_ollama_model';
+
+    // ==========================================
+    // 1. APPLICATION STATE
+    // ==========================================
+    const state = {
+      imageBase64: null,       // Pure base64 string without data URL prefix
+      imageMimeType: null,     // e.g., 'image/jpeg'
+      imageDataUrl: null,      // Full Data URL for rendering
+      imageElement: null,      // Loaded HTMLImageElement for Canvas drawing
+      selectedVibe: 'Catchy & Fun',
+      cardTheme: 'dark',       // 'dark' | 'minimal' | 'bold'
+      isGenerating: false,
+      aiProvider: localStorage.getItem(STORAGE_KEY_PROVIDER) || 'gemini', // 'gemini' | 'ollama' | 'builtin'
+      userApiKey: localStorage.getItem(STORAGE_KEY_API) || '',
+      ollamaUrl: localStorage.getItem(STORAGE_KEY_OLLAMA_URL) || 'http://localhost:11434',
+      ollamaModel: localStorage.getItem(STORAGE_KEY_OLLAMA_MODEL) || 'llava'
+    };
+
+    // ==========================================
+    // 2. DOM ELEMENT REFERENCES
+    // ==========================================
+    const els = {
+      apiSettingsBtn: document.getElementById('apiSettingsBtn'),
+      apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
+      aiProviderNavLabel: document.getElementById('aiProviderNavLabel'),
+      apiKeyModal: document.getElementById('apiKeyModal'),
+      closeApiModalBtn: document.getElementById('closeApiModalBtn'),
+      providerTabBtns: document.querySelectorAll('.provider-tab-btn'),
+      geminiConfigPanel: document.getElementById('geminiConfigPanel'),
+      ollamaConfigPanel: document.getElementById('ollamaConfigPanel'),
+      builtinConfigPanel: document.getElementById('builtinConfigPanel'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      toggleApiKeyVisBtn: document.getElementById('toggleApiKeyVisBtn'),
+      ollamaUrlInput: document.getElementById('ollamaUrlInput'),
+      ollamaModelInput: document.getElementById('ollamaModelInput'),
+      ollamaModelsList: document.getElementById('ollamaModelsList'),
+      testOllamaBtn: document.getElementById('testOllamaBtn'),
+      ollamaStatusMsg: document.getElementById('ollamaStatusMsg'),
+      saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
+      clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
+      fallbackModeBanner: document.getElementById('fallbackModeBanner'),
+      bannerOpenSettingsBtn: document.getElementById('bannerOpenSettingsBtn'),
+
+      dropZone: document.getElementById('dropZone'),
+      imageInput: document.getElementById('imageInput'),
+      uploadEmptyState: document.getElementById('uploadEmptyState'),
+      uploadPreviewState: document.getElementById('uploadPreviewState'),
+      uploadedImagePreview: document.getElementById('uploadedImagePreview'),
+      imageStatusBadge: document.getElementById('imageStatusBadge'),
+
+      itemPrice: document.getElementById('itemPrice'),
+      itemCondition: document.getElementById('itemCondition'),
+      itemLocation: document.getElementById('itemLocation'),
+      itemContact: document.getElementById('itemContact'),
+      itemNotes: document.getElementById('itemNotes'),
+      itemLanguage: document.getElementById('itemLanguage'),
+
+      vibeButtons: document.querySelectorAll('.vibe-btn'),
+      themeButtons: document.querySelectorAll('.theme-btn'),
+      generatePitchBtn: document.getElementById('generatePitchBtn'),
+      generateBtnIcon: document.getElementById('generateBtnIcon'),
+      generateBtnText: document.getElementById('generateBtnText'),
+      detectedItemBadge: document.getElementById('detectedItemBadge'),
+      detectedItemLabel: document.getElementById('detectedItemLabel'),
+      headlineOutput: document.getElementById('headlineOutput'),
+      pitchOutput: document.getElementById('pitchOutput'),
+      hashtagsOutput: document.getElementById('hashtagsOutput'),
+
+      promoCardPreview: document.getElementById('promoCardPreview'),
+      cardConditionBadge: document.getElementById('cardConditionBadge'),
+      cardConditionText: document.getElementById('cardConditionText'),
+      cardPriceBadge: document.getElementById('cardPriceBadge'),
+      cardImageFrame: document.getElementById('cardImageFrame'),
+      cardImageDisplay: document.getElementById('cardImageDisplay'),
+      cardImagePlaceholder: document.getElementById('cardImagePlaceholder'),
+      cardHeadlineText: document.getElementById('cardHeadlineText'),
+      cardBodyText: document.getElementById('cardBodyText'),
+      cardFooterBar: document.getElementById('cardFooterBar'),
+      cardLocationText: document.getElementById('cardLocationText'),
+      cardContactText: document.getElementById('cardContactText'),
+
+      downloadCardBtn: document.getElementById('downloadCardBtn'),
+      copyCaptionBtn: document.getElementById('copyCaptionBtn'),
+      nativeShareBtn: document.getElementById('nativeShareBtn'),
+      socialShareButtons: document.querySelectorAll('.social-share-btn'),
+      demoSampleBtn: document.getElementById('demoSampleBtn'),
+      resetAllBtn: document.getElementById('resetAllBtn'),
+      exportCanvas: document.getElementById('exportCanvas'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // ==========================================
+    // 3. TOAST NOTIFICATION HELPER
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
+        info: 'bg-slate-800/95 border-slate-600 text-slate-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-circle-info text-indigo-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+
+      els.toastContainer.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // ==========================================
+    // 4. IMAGE UPLOAD & SAMPLE DEMO GENERATOR
+    // ==========================================
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, WEBP).', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          // Resize huge camera photos cleanly (max 1280px) so API & Canvas remain fast
+          const maxDim = 1280;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = width;
+          tempCanvas.height = height;
+          const ctx = tempCanvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = tempCanvas.toDataURL('image/jpeg', 0.88);
+          state.imageDataUrl = compressedDataUrl;
+          state.imageBase64 = compressedDataUrl.split(',')[1];
+          state.imageMimeType = 'image/jpeg';
+
+          const finalImg = new Image();
+          finalImg.onload = () => {
+            state.imageElement = finalImg;
+            updateImageUI();
+            syncPromoCardLive();
+            showToast('Photo loaded! Ready to generate your sales pitch.', 'success');
+          };
+          finalImg.src = compressedDataUrl;
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateImageUI() {
+      if (state.imageDataUrl) {
+        els.uploadEmptyState.classList.add('hidden');
+        els.uploadPreviewState.classList.remove('hidden');
+        els.uploadedImagePreview.src = state.imageDataUrl;
+        els.imageStatusBadge.textContent = 'Photo Ready';
+        els.imageStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium';
+
+        els.cardImageDisplay.src = state.imageDataUrl;
+        els.cardImageDisplay.classList.remove('hidden');
+        els.cardImagePlaceholder.classList.add('hidden');
+      } else {
+        els.uploadEmptyState.classList.remove('hidden');
+        els.uploadPreviewState.classList.add('hidden');
+        els.imageStatusBadge.textContent = 'Required';
+        els.imageStatusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-400';
+
+        els.cardImageDisplay.classList.add('hidden');
+        els.cardImagePlaceholder.classList.remove('hidden');
+      }
+    }
+
+    function loadSampleDemoPhoto() {
+      // Render a crisp studio product illustration onto an offscreen canvas so zero external URLs are needed
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = 800;
+      sampleCanvas.height = 600;
+      const ctx = sampleCanvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 800, 600);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 600);
+
+      // Soft studio spotlight
+      const spot = ctx.createRadialGradient(400, 290, 30, 400, 290, 280);
+      spot.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+      spot.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, 800, 600);
+
+      // Retro Sneaker / Headphones Studio Vector Art
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(400, 290, 135, Math.PI, 0, false);
+      ctx.stroke();
+
+      // Ear cups
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.roundRect(235, 260, 56, 115, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(509, 260, 56, 115, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Wireless Studio ANC Headphones', 400, 470);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 18px Inter, sans-serif';
+      ctx.fillText('Matte Black & Emerald Edition • Sample Item', 400, 505);
+
+      const dataUrl = sampleCanvas.toDataURL('image/jpeg', 0.92);
+      state.imageDataUrl = dataUrl;
+      state.imageBase64 = dataUrl.split(',')[1];
+      state.imageMimeType = 'image/jpeg';
+
+      const img = new Image();
+      img.onload = () => {
+        state.imageElement = img;
+        els.itemPrice.value = 'RM 149';
+        els.itemCondition.value = 'Like New';
+        els.itemLocation.value = 'COD / Free Postage';
+        els.itemContact.value = 'DM or WhatsApp';
+        els.itemNotes.value = 'Wireless Studio ANC Headphones';
+        updateImageUI();
+        syncPromoCardLive();
+        showToast('Sample item loaded! Click "Generate Sales Pitch" to test AI.', 'info');
+      };
+      img.src = dataUrl;
+    }
+
+    // ==========================================
+    // 5. MULTI-MODE AI ENGINE (GEMINI + OLLAMA OFFLINE + BUILT-IN)
+    // ==========================================
+    function updateApiKeyIndicator() {
+      if (state.aiProvider === 'ollama') {
+        els.apiKeyStatusDot.className = 'fa-solid fa-server text-indigo-400';
+        els.aiProviderNavLabel.textContent = `Ollama (${state.ollamaModel})`;
+      } else if (state.aiProvider === 'builtin') {
+        els.apiKeyStatusDot.className = 'fa-solid fa-bolt text-emerald-400';
+        els.aiProviderNavLabel.textContent = 'Built-In AI';
+      } else if (state.userApiKey && state.userApiKey.trim().length > 10) {
+        els.apiKeyStatusDot.className = 'fa-solid fa-circle-check text-emerald-400';
+        els.aiProviderNavLabel.textContent = 'Gemini AI';
+      } else {
+        els.apiKeyStatusDot.className = 'fa-solid fa-sliders text-amber-400';
+        els.aiProviderNavLabel.textContent = 'AI Settings';
+      }
+    }
+
+    function switchProviderTab(provider) {
+      els.providerTabBtns.forEach((btn) => {
+        if (btn.dataset.provider === provider) {
+          btn.className = 'provider-tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 shadow transition text-center';
+        } else {
+          btn.className = 'provider-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center';
+        }
+      });
+
+      els.geminiConfigPanel.classList.toggle('hidden', provider !== 'gemini');
+      els.ollamaConfigPanel.classList.toggle('hidden', provider !== 'ollama');
+      els.builtinConfigPanel.classList.toggle('hidden', provider !== 'builtin');
+      els.apiKeyModal.dataset.selectedProvider = provider;
+    }
+
+    function openApiModal() {
+      els.apiKeyInput.value = state.userApiKey;
+      els.ollamaUrlInput.value = state.ollamaUrl;
+      els.ollamaModelInput.value = state.ollamaModel;
+      switchProviderTab(state.aiProvider);
+      els.apiKeyModal.classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      els.apiKeyModal.classList.add('hidden');
+    }
+
+    async function testOllamaConnection() {
+      const baseUrl = (els.ollamaUrlInput.value.trim() || 'http://localhost:11434').replace(/\/+$/, '');
+      els.ollamaStatusMsg.textContent = 'Connecting to Ollama...';
+      els.ollamaStatusMsg.className = 'text-[11px] text-indigo-300 mt-1.5';
+
+      try {
+        const res = await fetch(`${baseUrl}/api/tags`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const models = (data.models || []).map((m) => m.name);
+
+        if (models.length > 0) {
+          els.ollamaModelsList.innerHTML = models.map((m) => `<option value="${m}"></option>`).join('');
+          // Auto-select a vision model if current input isn't installed
+          if (!models.includes(els.ollamaModelInput.value.trim())) {
+            const preferred = models.find((m) => /llava|vision|gemma3|minicpm/i.test(m)) || models[0];
+            els.ollamaModelInput.value = preferred;
+          }
+          els.ollamaStatusMsg.textContent = `Connected! Found ${models.length} local model(s): ${models.slice(0, 4).join(', ')}`;
+          els.ollamaStatusMsg.className = 'text-[11px] text-emerald-400 mt-1.5';
+        } else {
+          els.ollamaStatusMsg.textContent = 'Connected to Ollama, but no models found. Run: ollama pull llava';
+          els.ollamaStatusMsg.className = 'text-[11px] text-amber-300 mt-1.5';
+        }
+      } catch (err) {
+        els.ollamaStatusMsg.textContent = 'Could not reach Ollama. Ensure Ollama is running with OLLAMA_ORIGINS=*';
+        els.ollamaStatusMsg.className = 'text-[11px] text-rose-400 mt-1.5';
+      }
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
+      let delay = 900;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+            const errText = await response.text();
+            throw new Error(`API Error (${response.status}): ${errText}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    /**
+     * Built-in Creative Sales Pitch Generator (100% Standalone / Offline Ready)
+     * Crafts tailored hooks, sentences, and hashtags across English & Bahasa Melayu.
+     */
+    function generateBuiltInSmartPitch({ itemHint, price, condition, location, vibe, language }) {
+      const hasName = Boolean(itemHint && itemHint.trim());
+      const cleanName = hasName ? itemHint.trim() : (language === 'Bahasa Melayu' ? 'Item Istimewa Ini' : 'This Gem');
+      const shortTag = hasName
+        ? '#' + cleanName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 18)
+        : (language === 'Bahasa Melayu' ? '#BarangBaik' : '#MustHave');
+
+      const pricePhraseEn = price ? ` Grab it now for just ${price}!` : ' Letting it go at a super friendly price!';
+      const pricePhraseBm = price ? ` Harga kasih sayang cuma ${price} sahaja!` : ' Harga memang berbaloi untuk anda!';
+      const locPhraseEn = location ? ` Available via ${location}.` : ' Ready for fast meetup or delivery.';
+      const locPhraseBm = location ? ` Boleh ${location}.` : ' Sedia untuk COD atau pos laju.';
+
+      const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      if (language === 'Bahasa Melayu') {
+        const templatesBm = {
+          'Catchy & Fun': {
+            hooks: [
+              `Serius Lawa! ${cleanName} Untuk Dilepaskan ✨`,
+              `Upgrade Gaya Anda Dengan ${cleanName} 🔥`,
+              `Rezeki Siapa Cepat! ${cleanName} (${condition}) 😍`
+            ],
+            pitches: [
+              `Tengok gambar pun dah tahu kualiti padu! ${cleanName} dalam keadaan ${condition.toLowerCase()} mencari tuan baru yang bertuah.${pricePhraseBm}${locPhraseBm} DM sekarang sebelum disambar orang!`,
+              `Mencari ${cleanName} yang masih tip-top? Yang ini memang pilihan tepat — keadaan ${condition.toLowerCase()} dan dijaga rapi.${pricePhraseBm}${locPhraseBm} Siapa cepat dia dapat!`
+            ],
+            hashtags: `${shortTag} #BarangPreloved #MurahMurah #JualMurah #CODMalaysia #Rezeki`
+          },
+          'Urgent & Deal-Focused': {
+            hooks: [
+              `JUALAN PANTAS: ${cleanName} Harga Berbaloi ⚡`,
+              `Siapa Cepat Dia Dapat — ${cleanName} 🔥`,
+              `Tawaran Terhad! ${cleanName} (${condition}) 💥`
+            ],
+            pitches: [
+              `Nak letgo cepat ${cleanName} (kondisi: ${condition.toLowerCase()})! Susah nak jumpa tawaran macam ni lagi.${pricePhraseBm}${locPhraseBm} Terus WhatsApp/DM sekarang sebelum terlepas!`,
+              `First come, first served! ${cleanName} sedia untuk bertukar tangan dalam keadaan ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm} Roger segera untuk lock item ini!`
+            ],
+            hashtags: `${shortTag} #LetgoMurah #JualCepat #Promosi #TrustedSeller #Malaysia`
+          },
+          'Aesthetic & Minimalist': {
+            hooks: [
+              `Ringkas, Kemas & Bergaya: ${cleanName} 🌿`,
+              `Pilihan Minimalis — ${cleanName} ✨`,
+              `Sentuhan Eksklusif Dengan ${cleanName} 🤍`
+            ],
+            pitches: [
+              `Rekaan kemas yang melengkapkan gaya harian anda. ${cleanName} ini berada dalam keadaan ${condition.toLowerCase()} dan sedia untuk dimiliki.${pricePhraseBm}${locPhraseBm} Hubungi untuk maklumat lanjut.`,
+              `Satu koleksi menarik untuk anda yang menghargai kualiti. ${cleanName} (${condition.toLowerCase()}) kini sedia untuk dilepaskan.${pricePhraseBm}${locPhraseBm}`
+            ],
+            hashtags: `${shortTag} #Minimalis #GayaHidup #PrelovedMalaysia #Koleksi #Aesthetic`
+          },
+          'Storytelling & Warm': {
+            hooks: [
+              `Mencari Tuan Baru Buat ${cleanName} 💛`,
+              `Dijaga Rapi, Kini Sedia Untuk Anda ✨`,
+              `Kongsi Manfaat ${cleanName} Bersama Anda 🤍`
+            ],
+            pitches: [
+              `${cleanName} ini memang dijaga dengan penuh cermat (keadaan ${condition.toLowerCase()}), namun kini tiba masanya ia berbakti kepada pemilik baru pula.${pricePhraseBm}${locPhraseBm} Berminat? Jom sembang di DM!`,
+              `Daripada tersimpan sahaja, lebih baik ${cleanName} ini menggembirakan tuan baru yang memerlukannya. Kondisi masih ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm}`
+            ],
+            hashtags: `${shortTag} #PrelovedBerbaloi #JualSantai #BarangBaik #KongsiRezeki #Malaysia`
+          }
+        };
+
+        const group = templatesBm[vibe] || templatesBm['Catchy & Fun'];
+        return {
+          detectedItem: hasName ? cleanName : 'Item Sedia Dijual',
+          headline: pickRandom(group.hooks),
+          salesPitch: pickRandom(group.pitches),
+          hashtags: group.hashtags
+        };
+      }
+
+      // English Templates
+      const templatesEn = {
+        'Catchy & Fun': {
+          hooks: [
+            `Meet Your Next Favorite: ${cleanName} ✨`,
+            `Upgrade Your Setup With ${cleanName} 🚀`,
+            `Too Good to Pass Up: ${cleanName} 😍`
+          ],
+          pitches: [
+            `Look at that clean condition! ${cleanName} (${condition.toLowerCase()}) is ready to level up your daily routine without breaking the bank.${pricePhraseEn}${locPhraseEn} Send a quick DM before someone else claims it!`,
+            `Spotted: a total crowd-pleaser! This ${condition.toLowerCase()} ${cleanName} looks just as great in person as it does in the photo.${pricePhraseEn}${locPhraseEn} Message now to make it yours!`
+          ],
+          hashtags: `${shortTag} #ForSale #GreatDeal #MustHave #ShopSmart #Preloved`
+        },
+        'Urgent & Deal-Focused': {
+          hooks: [
+            `FLASH DEAL: ${cleanName} Priced to Move ⚡`,
+            `First Come, First Served — ${cleanName} 🔥`,
+            `Steal Alert: ${cleanName} (${condition}) 💥`
+          ],
+          pitches: [
+            `Priced for a quick sale! Letting go of ${cleanName} in ${condition.toLowerCase()} condition — you won't find value like this every day.${pricePhraseEn}${locPhraseEn} DM right now to lock it in before it's gone!`,
+            `Don't sleep on this bargain! ${cleanName} (${condition.toLowerCase()}) is ready for immediate handover.${pricePhraseEn}${locPhraseEn} Message today to grab it first!`
+          ],
+          hashtags: `${shortTag} #FlashSale #BargainHunt #FastDeal #StealDeal #ForSale`
+        },
+        'Aesthetic & Minimalist': {
+          hooks: [
+            `Clean Lines & Everyday Utility: ${cleanName} 🌿`,
+            `Curated & Minimal — ${cleanName} ✨`,
+            `Effortless Style With ${cleanName} 🤍`
+          ],
+          pitches: [
+            `Thoughtfully kept in ${condition.toLowerCase()} condition, ${cleanName} brings effortless style and everyday functionality to your space.${pricePhraseEn}${locPhraseEn} Reach out if you'd like to make it yours.`,
+            `A timeless piece ready for its next chapter. ${cleanName} (${condition.toLowerCase()}) blends seamlessly into any modern setup.${pricePhraseEn}${locPhraseEn}`
+          ],
+          hashtags: `${shortTag} #MinimalistStyle #CuratedFinds #Aesthetic #CleanDesign #ForSale`
+        },
+        'Storytelling & Warm': {
+          hooks: [
+            `Looking for a New Home: ${cleanName} 💛`,
+            `Well-Loved & Ready for Its Next Chapter ✨`,
+            `Passing On a Great Find: ${cleanName} 🤍`
+          ],
+          pitches: [
+            `This ${cleanName} has been cared for thoughtfully (${condition.toLowerCase()} condition) and is ready to bring just as much joy to its next owner.${pricePhraseEn}${locPhraseEn} Drop a message if you'd love to give it a new home!`,
+            `Rather than letting ${cleanName} sit unused, I'm passing this ${condition.toLowerCase()} gem along to someone who will put it to great use.${pricePhraseEn}${locPhraseEn} Feel free to DM with any questions!`
+          ],
+          hashtags: `${shortTag} #PrelovedGem #SecondLife #SustainableShopping #GoodFinds #ForSale`
+        }
+      };
+
+      const group = templatesEn[vibe] || templatesEn['Catchy & Fun'];
+      return {
+        detectedItem: hasName ? cleanName : 'Featured Item',
+        headline: pickRandom(group.hooks),
+        salesPitch: pickRandom(group.pitches),
+        hashtags: group.hashtags
+      };
+    }
+
+    async function generateSalesPitch() {
+      if (state.isGenerating) return;
+
+      if (!state.imageBase64) {
+        showToast('Please upload a picture of your item first (or try the sample photo)!', 'error');
+        els.dropZone.classList.add('border-rose-500');
+        setTimeout(() => els.dropZone.classList.remove('border-rose-500'), 1500);
+        return;
+      }
+
+      // Set Loading UI
+      state.isGenerating = true;
+      els.generatePitchBtn.disabled = true;
+      els.generateBtnIcon.className = 'fa-solid fa-spinner fa-spin';
+      els.generateBtnText.textContent = 'Analyzing Photo & Crafting Pitch...';
+
+      const priceVal = els.itemPrice.value.trim();
+      const conditionVal = els.itemCondition.value;
+      const locationVal = els.itemLocation.value.trim();
+      const contactVal = els.itemContact.value.trim();
+      const notesVal = els.itemNotes.value.trim();
+      const languageVal = els.itemLanguage.value;
+
+      const isLocalFile = window.location.protocol === 'file:';
+      const activeApiKey = (state.userApiKey || '').trim();
+      const provider = state.aiProvider;
+
+      const applyBuiltInFallback = (toastMsg, toastType = 'info', showBanner = true) => {
+        const offlineResult = generateBuiltInSmartPitch({
+          itemHint: notesVal,
+          price: priceVal,
+          condition: conditionVal,
+          location: locationVal,
+          vibe: state.selectedVibe,
+          language: languageVal
+        });
+
+        els.detectedItemLabel.textContent = offlineResult.detectedItem;
+        els.detectedItemBadge.classList.remove('hidden');
+        els.headlineOutput.value = offlineResult.headline;
+        els.pitchOutput.value = offlineResult.salesPitch;
+        els.hashtagsOutput.value = offlineResult.hashtags;
+        els.fallbackModeBanner.classList.toggle('hidden', !showBanner);
+
+        syncPromoCardLive();
+        showToast(toastMsg, toastType);
+      };
+
+      // MODE A: Explicit Built-In Offline Engine OR local file without Gemini/Ollama
+      if (provider === 'builtin' || (provider === 'gemini' && isLocalFile && !activeApiKey)) {
+        await new Promise((r) => setTimeout(r, 380));
+        applyBuiltInFallback(
+          provider === 'builtin'
+            ? 'Sales pitch crafted with Built-In Offline Engine!'
+            : 'Sales pitch crafted! Choose Ollama (Offline) or Gemini in AI Settings for photo vision.',
+          'success',
+          provider !== 'builtin'
+        );
+        state.isGenerating = false;
+        els.generatePitchBtn.disabled = false;
+        els.generateBtnIcon.className = 'fa-solid fa-rotate';
+        els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+        return;
+      }
+
+      const systemPrompt = `You are an elite social media copywriter and e-commerce seller assistant.
+Analyze the user's uploaded item photo carefully. Identify what the item is (brand, style, color, key visible features, and benefits).
+Write the entire response in ${languageVal}.
+Then write a creative, high-converting, ready-to-post sales pitch tailored for social media (Instagram, Facebook Marketplace, WhatsApp Status, TikTok, Carousell).
+Match the requested selling vibe strictly:
+- "Catchy & Fun": Energetic, playful, punchy, uses 2-3 tasteful emojis.
+- "Urgent & Deal-Focused": High FOMO, value-driven, emphasizes great bargain & fast grab.
+- "Aesthetic & Minimalist": Clean, stylish, curated lifestyle vibe, subtle emojis.
+- "Storytelling & Warm": Relatable, friendly, passing a loved gem to its next happy owner.
+Keep the sales pitch crisp (2 to 4 persuasive sentences) so it reads effortlessly on mobile screens.`;
+
+      const userPrompt = `Inspect this item photo and generate a creative sales post in ${languageVal}.
+Selected Vibe: ${state.selectedVibe}
+Optional Seller Details provided:
+- Price: ${priceVal || 'Not specified (do not invent a price)'}
+- Condition: ${conditionVal}
+- Location/Delivery: ${locationVal || 'Not specified'}
+- Contact Info: ${contactVal || 'Not specified'}
+- Seller Hint/Item Name: ${notesVal || 'None provided — identify item directly from the image!'}`;
+
+      // MODE B: LOCAL OFFLINE OLLAMA VISION API
+      if (provider === 'ollama') {
+        const baseUrl = (state.ollamaUrl || 'http://localhost:11434').replace(/\/+$/, '');
+        const model = (state.ollamaModel || 'llava').trim();
+
+        const ollamaPayload = {
+          model,
+          stream: false,
+          format: 'json',
+          messages: [
+            {
+              role: 'system',
+              content: `${systemPrompt}\nRespond strictly in valid JSON with exact keys: "detectedItem", "headline", "salesPitch", "hashtags".`
+            },
+            {
+              role: 'user',
+              content: userPrompt,
+              images: [state.imageBase64]
+            }
+          ]
+        };
+
+        try {
+          const response = await fetch(`${baseUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ollamaPayload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`Ollama HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const rawContent = data?.message?.content || '';
+          const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+          const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawContent);
+
+          if (parsed.detectedItem) {
+            els.detectedItemLabel.textContent = parsed.detectedItem;
+            els.detectedItemBadge.classList.remove('hidden');
+          }
+          if (parsed.headline) els.headlineOutput.value = parsed.headline;
+          if (parsed.salesPitch) els.pitchOutput.value = parsed.salesPitch;
+          if (parsed.hashtags) {
+            els.hashtagsOutput.value = Array.isArray(parsed.hashtags)
+              ? parsed.hashtags.join(' ')
+              : parsed.hashtags;
+          }
+
+          els.fallbackModeBanner.classList.add('hidden');
+          syncPromoCardLive();
+          showToast(`Ollama (${model}) analyzed your photo offline!`, 'success');
+        } catch (err) {
+          applyBuiltInFallback(
+            `Could not reach Ollama (${model}) — used Built-In Engine instead. Check Ollama CORS/status in AI Settings.`,
+            'info',
+            true
+          );
+        } finally {
+          state.isGenerating = false;
+          els.generatePitchBtn.disabled = false;
+          els.generateBtnIcon.className = 'fa-solid fa-rotate';
+          els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+        }
+        return;
+      }
+
+      // MODE C: GOOGLE GEMINI CLOUD VISION API
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: userPrompt },
+              {
+                inlineData: {
+                  mimeType: state.imageMimeType || 'image/jpeg',
+                  data: state.imageBase64
+                }
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              detectedItem: {
+                type: 'STRING',
+                description: 'Short 2-5 word name of the item identified in the photo'
+              },
+              headline: {
+                type: 'STRING',
+                description: 'A punchy, scroll-stopping 4 to 8 word hook/headline for the promo card'
+              },
+              salesPitch: {
+                type: 'STRING',
+                description: 'Creative, persuasive 2-4 sentence social media caption ready to post'
+              },
+              hashtags: {
+                type: 'STRING',
+                description: '5 to 7 relevant social media hashtags separated by spaces'
+              }
+            },
+            required: ['detectedItem', 'headline', 'salesPitch', 'hashtags']
+          }
+        }
+      };
+
+      const modelName = activeApiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(activeApiKey)}`;
+
+      try {
+        const result = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Empty response from Gemini AI.');
+        }
+
+        const parsed = JSON.parse(rawText);
+
+        // Populate fields
+        if (parsed.detectedItem) {
+          els.detectedItemLabel.textContent = parsed.detectedItem;
+          els.detectedItemBadge.classList.remove('hidden');
+        }
+        if (parsed.headline) els.headlineOutput.value = parsed.headline;
+        if (parsed.salesPitch) els.pitchOutput.value = parsed.salesPitch;
+        if (parsed.hashtags) els.hashtagsOutput.value = parsed.hashtags;
+
+        els.fallbackModeBanner.classList.add('hidden');
+        syncPromoCardLive();
+        showToast('AI analyzed your photo & crafted a sales pitch!', 'success');
+      } catch (error) {
+        // Seamless graceful fallback to Built-In Smart Engine if network/API fails
+        applyBuiltInFallback(
+          'Generated using Built-In Engine (check AI Settings for Gemini or Ollama offline).',
+          'info',
+          true
+        );
+      } finally {
+        state.isGenerating = false;
+        els.generatePitchBtn.disabled = false;
+        els.generateBtnIcon.className = 'fa-solid fa-rotate';
+        els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+      }
+    }
+
+    // ==========================================
+    // 6. PROMO CARD LIVE SYNC & THEME STYLING
+    // ==========================================
+    function syncPromoCardLive() {
+      const price = els.itemPrice.value.trim();
+      const condition = els.itemCondition.value;
+      const location = els.itemLocation.value.trim();
+      const contact = els.itemContact.value.trim();
+      const headline = els.headlineOutput.value.trim() || 'Special Item For Sale ✨';
+      const pitch = els.pitchOutput.value.trim();
+
+      els.cardConditionText.textContent = condition;
+      els.cardPriceBadge.textContent = price || 'FOR SALE';
+      els.cardHeadlineText.textContent = headline;
+      els.cardBodyText.textContent = pitch;
+      els.cardLocationText.textContent = location || 'DM for meetup / delivery';
+      els.cardContactText.textContent = contact || 'DM to grab yours!';
+
+      applyCardThemeStyles();
+    }
+
+    function applyCardThemeStyles() {
+      const theme = state.cardTheme;
+      const card = els.promoCardPreview;
+
+      // Reset classes
+      card.className = 'relative rounded-2xl overflow-hidden shadow-2xl border transition-all duration-300';
+
+      if (theme === 'dark') {
+        card.classList.add('bg-gradient-to-br', 'from-slate-900', 'via-slate-850', 'to-slate-950', 'text-white', 'border-slate-700');
+        els.cardConditionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        els.cardPriceBadge.className = 'px-3.5 py-1 rounded-xl text-sm font-extrabold tracking-tight bg-emerald-500 text-slate-950 shadow-md';
+        els.cardImageFrame.className = 'relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-950/90 border border-slate-700/80 flex items-center justify-center';
+        els.cardFooterBar.className = 'pt-3 mt-2 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-300';
+      } else if (theme === 'minimal') {
+        card.classList.add('bg-stone-50', 'text-slate-900', 'border-stone-200');
+        els.cardConditionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-200/80 text-slate-700 border border-slate-300';
+        els.cardPriceBadge.className = 'px-3.5 py-1 rounded-xl text-sm font-extrabold tracking-tight bg-slate-900 text-white shadow-sm';
+        els.cardImageFrame.className = 'relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-white border border-stone-200 flex items-center justify-center shadow-inner';
+        els.cardFooterBar.className = 'pt-3 mt-2 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600';
+      } else if (theme === 'bold') {
+        card.classList.add('bg-gradient-to-br', 'from-indigo-600', 'via-purple-700', 'to-rose-600', 'text-white', 'border-indigo-400/50');
+        els.cardConditionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/30 text-amber-200 border border-white/20';
+        els.cardPriceBadge.className = 'px-3.5 py-1 rounded-xl text-sm font-extrabold tracking-tight bg-amber-400 text-slate-950 shadow-lg';
+        els.cardImageFrame.className = 'relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-950/60 border border-white/25 flex items-center justify-center';
+        els.cardFooterBar.className = 'pt-3 mt-2 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-white/95';
+      }
+    }
+
+    // ==========================================
+    // 7. HTML5 CANVAS HIGH-RES PROMO CARD RENDERER
+    // ==========================================
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+      const words = text.split(/\s+/);
+      let line = '';
+      let linesDrawn = 0;
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          linesDrawn++;
+          if (linesDrawn >= maxLines) {
+            ctx.fillText(line.trim() + '...', x, y);
+            return y + lineHeight;
+          }
+          ctx.fillText(line.trim(), x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) {
+        ctx.fillText(line.trim(), x, y);
+        y += lineHeight;
+      }
+      return y;
+    }
+
+    async function renderPromoCardToBlob() {
+      const canvas = els.exportCanvas;
+      const W = 1080;
+      const H = 1350; // 4:5 Instagram / Facebook / WhatsApp optimal portrait aspect ratio
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const theme = state.cardTheme;
+      const price = els.itemPrice.value.trim() || 'FOR SALE';
+      const condition = els.itemCondition.value.toUpperCase();
+      const headline = els.headlineOutput.value.trim() || 'Special Item For Sale ✨';
+      const body = els.pitchOutput.value.trim();
+      const location = els.itemLocation.value.trim() || 'DM for meetup / delivery';
+      const contact = els.itemContact.value.trim() || 'DM to grab yours!';
+
+      // 1. Background Fill
+      if (theme === 'dark') {
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(0.5, '#152033');
+        bgGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bgGrad;
+      } else if (theme === 'minimal') {
+        ctx.fillStyle = '#fafaf9';
+      } else {
+        const boldGrad = ctx.createLinearGradient(0, 0, W, H);
+        boldGrad.addColorStop(0, '#4f46e5');
+        boldGrad.addColorStop(0.55, '#7e22ce');
+        boldGrad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = boldGrad;
+      }
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 64;
+
+      // 2. Top Condition Pill & Price Badge
+      ctx.font = '700 24px Inter, sans-serif';
+      const condMetrics = ctx.measureText(condition);
+      const condW = condMetrics.width + 56;
+      const condH = 54;
+
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, condW, condH, 27);
+      if (theme === 'dark') {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#6ee7b7';
+      } else if (theme === 'minimal') {
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fill();
+        ctx.fillStyle = '#334155';
+      } else {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.fill();
+        ctx.fillStyle = '#fde68a';
+      }
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(condition, pad + 28, pad + condH / 2 + 1);
+
+      // Price Badge (Top Right)
+      ctx.font = '800 34px "Plus Jakarta Sans", Inter, sans-serif';
+      const priceMetrics = ctx.measureText(price);
+      const priceW = priceMetrics.width + 64;
+      const priceH = 64;
+      const priceX = W - pad - priceW;
+
+      ctx.beginPath();
+      ctx.roundRect(priceX, pad - 5, priceW, priceH, 20);
+      if (theme === 'dark') {
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.fillStyle = '#020617';
+      } else if (theme === 'minimal') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+      } else {
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+      }
+      ctx.textAlign = 'center';
+      ctx.fillText(price, priceX + priceW / 2, pad - 5 + priceH / 2 + 2);
+
+      // 3. Item Image Box
+      const imgBoxY = pad + 92;
+      const imgBoxW = W - pad * 2;
+      const imgBoxH = 680;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(pad, imgBoxY, imgBoxW, imgBoxH, 32);
+      ctx.clip();
+
+      ctx.fillStyle = theme === 'minimal' ? '#ffffff' : 'rgba(2, 6, 23, 0.75)';
+      ctx.fillRect(pad, imgBoxY, imgBoxW, imgBoxH);
+
+      if (state.imageElement) {
+        const img = state.imageElement;
+        const scale = Math.min(imgBoxW / img.width, imgBoxH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const drawX = pad + (imgBoxW - drawW) / 2;
+        const drawY = imgBoxY + (imgBoxH - drawH) / 2;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      } else {
+        ctx.fillStyle = theme === 'minimal' ? '#94a3b8' : '#475569';
+        ctx.font = '600 30px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Item Photo Preview', W / 2, imgBoxY + imgBoxH / 2);
+      }
+      ctx.restore();
+
+      // Subtle border around image box
+      ctx.beginPath();
+      ctx.roundRect(pad, imgBoxY, imgBoxW, imgBoxH, 32);
+      ctx.strokeStyle = theme === 'minimal' ? '#e7e5e4' : 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 4. Headline & Sales Pitch Text
+      let textY = imgBoxY + imgBoxH + 62;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '800 46px "Plus Jakarta Sans", Inter, sans-serif';
+      ctx.fillStyle = theme === 'minimal' ? '#0f172a' : '#ffffff';
+      textY = wrapCanvasText(ctx, headline, pad, textY, imgBoxW, 56, 2);
+
+      textY += 14;
+      ctx.font = '400 29px Inter, sans-serif';
+      ctx.fillStyle = theme === 'minimal' ? '#475569' : 'rgba(241, 245, 249, 0.88)';
+      wrapCanvasText(ctx, body, pad, textY, imgBoxW, 42, 4);
+
+      // 5. Bottom Footer Divider & Contact/Location Info
+      const footerY = H - pad - 44;
+      ctx.beginPath();
+      ctx.moveTo(pad, footerY - 36);
+      ctx.lineTo(W - pad, footerY - 36);
+      ctx.strokeStyle = theme === 'minimal' ? '#e7e5e4' : 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '600 26px Inter, sans-serif';
+      ctx.fillStyle = theme === 'minimal' ? '#334155' : '#e2e8f0';
+      ctx.textAlign = 'left';
+      ctx.fillText(`📍 ${location}`, pad, footerY + 8, imgBoxW * 0.52);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = theme === 'dark' ? '#6ee7b7' : (theme === 'minimal' ? '#059669' : '#fde68a');
+      ctx.fillText(`💬 ${contact}`, W - pad, footerY + 8, imgBoxW * 0.45);
+
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/png');
+      });
+    }
+
+    async function downloadPromoCard() {
+      try {
+        const blob = await renderPromoCardToBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `SnapSell-Promo-${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Promo card downloaded as PNG!', 'success');
+      } catch (err) {
+        showToast('Failed to generate PNG image.', 'error');
+      }
+    }
+
+    // ==========================================
+    // 8. FULL CAPTION BUILDER & SOCIAL SHARING
+    // ==========================================
+    function buildFullSocialCaption() {
+      const headline = els.headlineOutput.value.trim();
+      const pitch = els.pitchOutput.value.trim();
+      const price = els.itemPrice.value.trim();
+      const condition = els.itemCondition.value;
+      const location = els.itemLocation.value.trim();
+      const contact = els.itemContact.value.trim();
+      const hashtags = els.hashtagsOutput.value.trim();
+
+      const lines = [];
+      if (headline) lines.push(headline);
+      if (pitch) lines.push('', pitch);
+
+      const meta = [];
+      if (price) meta.push(`💰 Price: ${price}`);
+      if (condition) meta.push(`✨ Condition: ${condition}`);
+      if (location) meta.push(`📍 Location/Delivery: ${location}`);
+      if (contact) meta.push(`📲 Contact: ${contact}`);
+
+      if (meta.length > 0) {
+        lines.push('', ...meta);
+      }
+
+      if (hashtags) {
+        lines.push('', hashtags);
+      }
+
+      return lines.join('\n');
+    }
+
+    function copyFullCaption() {
+      const text = buildFullSocialCaption();
+      // Reliable iFrame-compatible clipboard copy using document.execCommand('copy')
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Full sales caption copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically. Please select and copy text.', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    async function shareViaWebShareAPI() {
+      const fullText = buildFullSocialCaption();
+      const title = els.headlineOutput.value.trim() || 'Item For Sale';
+
+      if (navigator.share) {
+        try {
+          const blob = await renderPromoCardToBlob();
+          const file = new File([blob], 'promo-card.png', { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title,
+              text: fullText,
+              files: [file]
+            });
+            showToast('Shared promo card & caption!', 'success');
+            return;
+          }
+
+          await navigator.share({
+            title,
+            text: fullText
+          });
+          showToast('Shared sales caption!', 'success');
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            copyFullCaption();
+          }
+        }
+      } else {
+        copyFullCaption();
+        showToast('Caption copied! Tip: Download the PNG card to attach on desktop.', 'info');
+      }
+    }
+
+    function shareToSpecificPlatform(platform) {
+      const fullText = buildFullSocialCaption();
+      const encodedText = encodeURIComponent(fullText);
+      const currentUrl = encodeURIComponent(window.location.href);
+
+      // Copy caption first so user always has it ready even on platforms like Facebook/Instagram
+      copyFullCaption();
+
+      let shareUrl = '';
+      if (platform === 'whatsapp') {
+        shareUrl = `https://wa.me/?text=${encodedText}`;
+      } else if (platform === 'telegram') {
+        shareUrl = `https://t.me/share/url?url=${currentUrl}&text=${encodedText}`;
+      } else if (platform === 'twitter') {
+        shareUrl = `https://twitter.com/intent/tweet?text=${encodedText}`;
+      } else if (platform === 'facebook') {
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${currentUrl}&quote=${encodedText}`;
+      }
+
+      if (shareUrl) {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    // ==========================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // ==========================================
+    // Upload click & drag-and-drop
+    els.dropZone.addEventListener('click', () => els.imageInput.click());
+    els.imageInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImageFile(e.target.files[0]);
+      }
+    });
+
+    els.dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropZone.classList.add('border-emerald-400', 'bg-slate-900');
+    });
+
+    els.dropZone.addEventListener('dragleave', () => {
+      els.dropZone.classList.remove('border-emerald-400', 'bg-slate-900');
+    });
+
+    els.dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropZone.classList.remove('border-emerald-400', 'bg-slate-900');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Vibe Selector Buttons
+    els.vibeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.vibeButtons.forEach((b) => {
+          b.className = 'vibe-btn px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500 transition text-center';
+        });
+        btn.className = 'vibe-btn active px-3 py-2.5 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/15 text-emerald-300 transition text-center';
+        state.selectedVibe = btn.dataset.vibe;
+      });
+    });
+
+    // Promo Card Theme Buttons
+    els.themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.themeButtons.forEach((b) => {
+          b.className = 'theme-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'theme-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white transition';
+        state.cardTheme = btn.dataset.theme;
+        applyCardThemeStyles();
+      });
+    });
+
+    // Live Sync Listeners on Inputs
+    [
+      els.itemPrice,
+      els.itemCondition,
+      els.itemLocation,
+      els.itemContact,
+      els.headlineOutput,
+      els.pitchOutput
+    ].forEach((inputEl) => {
+      inputEl.addEventListener('input', syncPromoCardLive);
+      inputEl.addEventListener('change', syncPromoCardLive);
+    });
+
+    // AI Generate Button
+    els.generatePitchBtn.addEventListener('click', generateSalesPitch);
+
+    // Download & Share Buttons
+    els.downloadCardBtn.addEventListener('click', downloadPromoCard);
+    els.copyCaptionBtn.addEventListener('click', copyFullCaption);
+    els.nativeShareBtn.addEventListener('click', shareViaWebShareAPI);
+    els.demoSampleBtn.addEventListener('click', loadSampleDemoPhoto);
+
+    // API Key & AI Provider Modal Listeners
+    els.apiSettingsBtn.addEventListener('click', openApiModal);
+    els.bannerOpenSettingsBtn.addEventListener('click', openApiModal);
+    els.closeApiModalBtn.addEventListener('click', closeApiModal);
+    els.apiKeyModal.addEventListener('click', (e) => {
+      if (e.target === els.apiKeyModal) closeApiModal();
+    });
+
+    els.providerTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => switchProviderTab(btn.dataset.provider));
+    });
+
+    els.testOllamaBtn.addEventListener('click', testOllamaConnection);
+
+    els.toggleApiKeyVisBtn.addEventListener('click', () => {
+      const isPassword = els.apiKeyInput.type === 'password';
+      els.apiKeyInput.type = isPassword ? 'text' : 'password';
+      els.toggleApiKeyVisBtn.innerHTML = isPassword
+        ? '<i class="fa-regular fa-eye-slash text-xs"></i>'
+        : '<i class="fa-regular fa-eye text-xs"></i>';
+    });
+
+    els.saveApiKeyBtn.addEventListener('click', () => {
+      const selectedProvider = els.apiKeyModal.dataset.selectedProvider || 'gemini';
+      const val = els.apiKeyInput.value.trim();
+      const ollamaUrlVal = els.ollamaUrlInput.value.trim() || 'http://localhost:11434';
+      const ollamaModelVal = els.ollamaModelInput.value.trim() || 'llava';
+
+      state.aiProvider = selectedProvider;
+      state.userApiKey = val;
+      state.ollamaUrl = ollamaUrlVal;
+      state.ollamaModel = ollamaModelVal;
+
+      localStorage.setItem(STORAGE_KEY_PROVIDER, selectedProvider);
+      localStorage.setItem(STORAGE_KEY_OLLAMA_URL, ollamaUrlVal);
+      localStorage.setItem(STORAGE_KEY_OLLAMA_MODEL, ollamaModelVal);
+
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_API, val);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+
+      els.fallbackModeBanner.classList.add('hidden');
+      updateApiKeyIndicator();
+      closeApiModal();
+
+      if (selectedProvider === 'ollama') {
+        showToast(`Ollama Offline mode saved (${ollamaModelVal})!`, 'success');
+      } else if (selectedProvider === 'builtin') {
+        showToast('Built-In Offline Engine selected!', 'success');
+      } else {
+        showToast(val ? 'Gemini API Key saved!' : 'Gemini mode selected.', 'success');
+      }
+    });
+
+    els.clearApiKeyBtn.addEventListener('click', () => {
+      els.apiKeyInput.value = '';
+      els.ollamaUrlInput.value = 'http://localhost:11434';
+      els.ollamaModelInput.value = 'llava';
+      state.userApiKey = '';
+      state.ollamaUrl = 'http://localhost:11434';
+      state.ollamaModel = 'llava';
+      state.aiProvider = 'gemini';
+      localStorage.removeItem(STORAGE_KEY_API);
+      localStorage.removeItem(STORAGE_KEY_PROVIDER);
+      localStorage.removeItem(STORAGE_KEY_OLLAMA_URL);
+      localStorage.removeItem(STORAGE_KEY_OLLAMA_MODEL);
+      switchProviderTab('gemini');
+      updateApiKeyIndicator();
+      closeApiModal();
+      showToast('AI Settings reset to default.', 'info');
+    });
+
+    els.socialShareButtons.forEach((btn) => {
+      btn.addEventListener('click', () => shareToSpecificPlatform(btn.dataset.platform));
+    });
+
+    els.resetAllBtn.addEventListener('click', () => {
+      state.imageBase64 = null;
+      state.imageMimeType = null;
+      state.imageDataUrl = null;
+      state.imageElement = null;
+      els.imageInput.value = '';
+      els.itemPrice.value = '';
+      els.itemLocation.value = '';
+      els.itemContact.value = '';
+      els.itemNotes.value = '';
+      els.detectedItemBadge.classList.add('hidden');
+      els.headlineOutput.value = 'Upgrade Your Everyday Setup ✨';
+      els.pitchOutput.value = 'Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence ready for WhatsApp, Instagram, TikTok, or Facebook Marketplace!';
+      els.hashtagsOutput.value = '#ForSale #Preloved #GreatDeal #MustHave #ShopLocal';
+      els.generateBtnIcon.className = 'fa-solid fa-wand-magic-sparkles';
+      els.generateBtnText.textContent = 'Generate Sales Pitch from Photo';
+      updateImageUI();
+      syncPromoCardLive();
+      showToast('Workspace cleared.', 'info');
+    });
+
+    // Initialize preview on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateApiKeyIndicator();
+      syncPromoCardLive();
+    });
+  </script>
+</body>
+</html>
