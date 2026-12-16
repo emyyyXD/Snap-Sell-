@@ -891,13 +891,15 @@
 
       try {
         const res = await fetch(`${baseUrl}/api/tags`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const body = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${body ? ` — ${body.slice(0, 180)}` : ''}`);
+        }
         const data = await res.json();
         const models = (data.models || []).map((m) => m.name);
 
         if (models.length > 0) {
           els.ollamaModelsList.innerHTML = models.map((m) => `<option value="${m}"></option>`).join('');
-          // Auto-select a vision model if current input isn't installed
           if (!models.includes(els.ollamaModelInput.value.trim())) {
             const preferred = models.find((m) => /llava|vision|gemma3|minicpm/i.test(m)) || models[0];
             els.ollamaModelInput.value = preferred;
@@ -909,32 +911,76 @@
           els.ollamaStatusMsg.className = 'text-[11px] text-amber-300 mt-1.5';
         }
       } catch (err) {
-        els.ollamaStatusMsg.textContent = 'Could not reach Ollama. Ensure Ollama is running with OLLAMA_ORIGINS=*';
+        const message = err?.message || String(err);
+        const corsHint = /failed to fetch|networkerror|load failed/i.test(message)
+          ? ' Browser connection blocked: restart Ollama with OLLAMA_ORIGINS=* and reload this page.'
+          : '';
+        els.ollamaStatusMsg.textContent = `Ollama connection failed: ${message}.${corsHint}`;
         els.ollamaStatusMsg.className = 'text-[11px] text-rose-400 mt-1.5';
       }
     }
 
     async function fetchWithBackoff(url, options, maxRetries = 2) {
       let delay = 900;
+
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        let response;
         try {
-          const response = await fetch(url, options);
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-              await new Promise(res => setTimeout(res, delay));
-              delay *= 2;
-              continue;
-            }
-            const errText = await response.text();
-            throw new Error(`API Error (${response.status}): ${errText}`);
+          response = await fetch(url, options);
+        } catch (networkError) {
+          if (attempt >= maxRetries) {
+            throw new Error(`Network/CORS error: ${networkError?.message || networkError}`);
           }
-          return await response.json();
-        } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(res => setTimeout(res, delay));
+          await new Promise((resolve) => setTimeout(resolve, delay));
           delay *= 2;
+          continue;
         }
+
+        if (!response.ok) {
+          const errorBody = await response.text().catch(() => '');
+          const detail = errorBody ? errorBody.slice(0, 700) : response.statusText;
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`Gemini API HTTP ${response.status}: ${detail}`);
+        }
+
+        return await response.json();
       }
+
+      throw new Error('Gemini request failed after retrying.');
+    }
+
+    function parseModelJson(rawText) {
+      if (!rawText || typeof rawText !== 'string') {
+        throw new Error('The AI returned an empty response.');
+      }
+      const cleaned = rawText.trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '');
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(match ? match[0] : cleaned);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('The AI response was not a JSON object.');
+      }
+      return parsed;
+    }
+
+    function applyAiResult(parsed, providerLabel) {
+      if (!parsed.detectedItem || !parsed.headline || !parsed.salesPitch || !parsed.hashtags) {
+        throw new Error(`${providerLabel} returned incomplete data. Please try again.`);
+      }
+      els.detectedItemLabel.textContent = parsed.detectedItem;
+      els.detectedItemBadge.classList.remove('hidden');
+      els.headlineOutput.value = parsed.headline;
+      els.pitchOutput.value = parsed.salesPitch;
+      els.hashtagsOutput.value = Array.isArray(parsed.hashtags)
+        ? parsed.hashtags.join(' ')
+        : parsed.hashtags;
+      els.fallbackModeBanner.classList.add('hidden');
+      syncPromoCardLive();
     }
 
     /**
@@ -1197,28 +1243,14 @@ Optional Seller Details provided:
 
           const data = await response.json();
           const rawContent = data?.message?.content || '';
-          const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
-          const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawContent);
-
-          if (parsed.detectedItem) {
-            els.detectedItemLabel.textContent = parsed.detectedItem;
-            els.detectedItemBadge.classList.remove('hidden');
-          }
-          if (parsed.headline) els.headlineOutput.value = parsed.headline;
-          if (parsed.salesPitch) els.pitchOutput.value = parsed.salesPitch;
-          if (parsed.hashtags) {
-            els.hashtagsOutput.value = Array.isArray(parsed.hashtags)
-              ? parsed.hashtags.join(' ')
-              : parsed.hashtags;
-          }
-
-          els.fallbackModeBanner.classList.add('hidden');
-          syncPromoCardLive();
+          const parsed = parseModelJson(rawContent);
+          applyAiResult(parsed, `Ollama (${model})`);
           showToast(`Ollama (${model}) analyzed your photo offline!`, 'success');
         } catch (err) {
+          const detail = err?.message || String(err);
           applyBuiltInFallback(
-            `Could not reach Ollama (${model}) — used Built-In Engine instead. Check Ollama CORS/status in AI Settings.`,
-            'info',
+            `Ollama failed: ${detail}. Built-In Engine was used as backup.`,
+            'warning',
             true
           );
         } finally {
@@ -1276,7 +1308,7 @@ Optional Seller Details provided:
         }
       };
 
-      const modelName = activeApiKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+      const modelName = 'gemini-3.5-flash-lite';
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(activeApiKey)}`;
 
       try {
@@ -1286,30 +1318,27 @@ Optional Seller Details provided:
           body: JSON.stringify(payload)
         });
 
-        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const rawText = result?.candidates?.[0]?.content?.parts
+          ?.map((part) => part.text || '')
+          .join('')
+          .trim();
+
         if (!rawText) {
-          throw new Error('Empty response from Gemini AI.');
+          const blockReason = result?.promptFeedback?.blockReason;
+          const finishReason = result?.candidates?.[0]?.finishReason;
+          throw new Error(
+            `Gemini returned no text${blockReason ? ` (prompt blocked: ${blockReason})` : ''}${finishReason ? ` (finish reason: ${finishReason})` : ''}.`
+          );
         }
 
-        const parsed = JSON.parse(rawText);
-
-        // Populate fields
-        if (parsed.detectedItem) {
-          els.detectedItemLabel.textContent = parsed.detectedItem;
-          els.detectedItemBadge.classList.remove('hidden');
-        }
-        if (parsed.headline) els.headlineOutput.value = parsed.headline;
-        if (parsed.salesPitch) els.pitchOutput.value = parsed.salesPitch;
-        if (parsed.hashtags) els.hashtagsOutput.value = parsed.hashtags;
-
-        els.fallbackModeBanner.classList.add('hidden');
-        syncPromoCardLive();
-        showToast('AI analyzed your photo & crafted a sales pitch!', 'success');
+        const parsed = parseModelJson(rawText);
+        applyAiResult(parsed, 'Gemini');
+        showToast(`Gemini (${modelName}) analyzed your photo and created the sales pitch!`, 'success');
       } catch (error) {
-        // Seamless graceful fallback to Built-In Smart Engine if network/API fails
+        const detail = error?.message || String(error);
         applyBuiltInFallback(
-          'Generated using Built-In Engine (check AI Settings for Gemini or Ollama offline).',
-          'info',
+          `Gemini failed: ${detail}. Built-In Engine was used as backup.`,
+          'warning',
           true
         );
       } finally {
