@@ -80,9 +80,9 @@
         </div>
         <div>
           <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-white via-slate-200 to-emerald-300 bg-clip-text text-transparent">
-            Snap & Sell 
+            Snap & Sell
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Snap a photo &bull; AI writes the pitch &bull; Share everywhere</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Snap a photo or paste an affiliate link &bull; AI writes the pitch &bull; Share everywhere</p>
         </div>
       </div>
 
@@ -164,7 +164,7 @@
         <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-2">
           <p class="font-semibold text-indigo-400">Run 100% Offline on Your PC with Ollama:</p>
           <ol class="list-decimal list-inside space-y-1 text-slate-300">
-            <li>Pull a vision model in terminal: <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">ollama pull llava</code> (or <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">llama3.2-vision</code>).</li>
+            <li>Pull a model in terminal: <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">ollama pull llava</code> (or <code class="px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300">llama3.2-vision</code>).</li>
             <li>If opening this HTML file locally, allow browser access by starting Ollama with <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">OLLAMA_ORIGINS=* ollama serve</code>.</li>
           </ol>
         </div>
@@ -176,7 +176,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="ollamaModelInput" class="block text-xs font-medium text-slate-300">Ollama Vision Model Name</label>
+            <label for="ollamaModelInput" class="block text-xs font-medium text-slate-300">Ollama Model Name</label>
             <button type="button" id="testOllamaBtn" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 transition">
               <i class="fa-solid fa-plug mr-1"></i>Test & Fetch Models
             </button>
@@ -197,7 +197,7 @@
       <div id="builtinConfigPanel" class="hidden space-y-2">
         <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 text-xs text-slate-300 space-y-1.5">
           <p class="font-semibold text-emerald-400">Instant Zero-Setup Offline Engine</p>
-          <p class="text-slate-400 leading-relaxed">Works immediately in any browser without internet, API keys, or external servers. Fill in the <strong class="text-slate-200">Item Name / Quick Hint</strong> box for best results.</p>
+          <p class="text-slate-400 leading-relaxed">Works immediately in any browser without internet, API keys, or external servers. Parses item keywords from your affiliate link or <strong class="text-slate-200">Item Name / Quick Hint</strong> box.</p>
         </div>
       </div>
 
@@ -216,62 +216,123 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-      <!-- LEFT COLUMN: Upload, Details & AI Pitch Generator (7 cols on lg) -->
+      <!-- LEFT COLUMN: Source Input, Details & AI Pitch Generator (7 cols on lg) -->
       <div class="lg:col-span-7 space-y-6">
 
-        <!-- Step 1: Upload Photo -->
+        <!-- Step 1: Upload Photo OR Paste Affiliate Link -->
         <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <div class="flex items-center justify-between mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-xs flex items-center justify-center border border-emerald-500/30">1</span>
-              <h2 class="font-display font-bold text-base sm:text-lg text-white">Upload Item Picture</h2>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Photo or Affiliate Link</h2>
             </div>
-            <span id="imageStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-400">Required</span>
+
+            <!-- Input Mode Toggle -->
+            <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700" id="sourceModeSelector">
+              <button type="button" data-mode="photo" class="source-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i>
+                <span>Item Photo</span>
+              </button>
+              <button type="button" data-mode="affiliate" class="source-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+                <i class="fa-solid fa-link"></i>
+                <span>Affiliate Link</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Dropzone -->
-          <div id="dropZone" class="relative group cursor-pointer rounded-2xl border-2 border-dashed border-slate-600 hover:border-emerald-400 bg-slate-900/60 hover:bg-slate-900/90 transition-all duration-200 p-6 text-center overflow-hidden">
-            <input type="file" id="imageInput" accept="image/*" class="hidden" />
-
-            <!-- Empty State -->
-            <div id="uploadEmptyState" class="py-4 space-y-3">
-              <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 group-hover:bg-emerald-500/10 border border-slate-700 group-hover:border-emerald-500/40 flex items-center justify-center transition">
-                <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400"></i>
-              </div>
-              <div>
-                <p class="text-sm sm:text-base font-semibold text-slate-200">Tap to take a photo or upload image</p>
-                <p class="text-xs text-slate-400 mt-1">Drag & drop JPG, PNG, or WEBP here (AI will identify your item automatically)</p>
-              </div>
+          <!-- PHOTO UPLOAD PANEL -->
+          <div id="photoSourcePanel">
+            <div class="flex items-center justify-end mb-2">
+              <span id="imageStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-700/70 text-slate-400">Required</span>
             </div>
 
-            <!-- Preview State -->
-            <div id="uploadPreviewState" class="hidden relative">
-              <div class="relative mx-auto max-h-72 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-700">
-                <img id="uploadedImagePreview" alt="Item preview" class="max-h-72 w-auto object-contain" />
-                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                  <span class="px-4 py-2 rounded-xl bg-slate-900/90 text-white text-xs font-semibold border border-slate-600 shadow-lg">
-                    <i class="fa-solid fa-camera mr-1.5 text-emerald-400"></i>Change Picture
-                  </span>
+            <!-- Dropzone -->
+            <div id="dropZone" class="relative group cursor-pointer rounded-2xl border-2 border-dashed border-slate-600 hover:border-emerald-400 bg-slate-900/60 hover:bg-slate-900/90 transition-all duration-200 p-6 text-center overflow-hidden">
+              <input type="file" id="imageInput" accept="image/*" class="hidden" />
+
+              <!-- Empty State -->
+              <div id="uploadEmptyState" class="py-4 space-y-3">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 group-hover:bg-emerald-500/10 border border-slate-700 group-hover:border-emerald-500/40 flex items-center justify-center transition">
+                  <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400"></i>
+                </div>
+                <div>
+                  <p class="text-sm sm:text-base font-semibold text-slate-200">Tap to take a photo or upload image</p>
+                  <p class="text-xs text-slate-400 mt-1">Drag & drop JPG, PNG, or WEBP here (AI will identify your item automatically)</p>
+                </div>
+              </div>
+
+              <!-- Preview State -->
+              <div id="uploadPreviewState" class="hidden relative">
+                <div class="relative mx-auto max-h-72 rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-slate-700">
+                  <img id="uploadedImagePreview" alt="Item preview" class="max-h-72 w-auto object-contain" />
+                  <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                    <span class="px-4 py-2 rounded-xl bg-slate-900/90 text-white text-xs font-semibold border border-slate-600 shadow-lg">
+                      <i class="fa-solid fa-camera mr-1.5 text-emerald-400"></i>Change Picture
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Quick Item Name / Hint right below photo uploader -->
+          <!-- AFFILIATE LINK PANEL -->
+          <div id="affiliateSourcePanel" class="hidden space-y-3.5">
+            <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-xl p-3.5 text-xs text-indigo-200 flex items-start gap-2.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 mt-0.5 shrink-0"></i>
+              <div>
+                <p class="font-semibold text-white">Paste any affiliate product URL</p>
+                <p class="text-slate-300 mt-0.5">Downloads the product image onto your promo card when available, detects the item, and writes a high-converting promo pitch with your affiliate link attached.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="affiliateUrlInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Affiliate Product Link <span class="text-rose-400">*</span>
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
+                    <i class="fa-solid fa-link text-indigo-400"></i>
+                  </span>
+                  <input type="url" id="affiliateUrlInput" placeholder="https://shopee.com.my/... or https://amzn.to/... or store link" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+                </div>
+                <button type="button" id="scanAffiliateLinkBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
+                  <i id="scanLinkIcon" class="fa-solid fa-magnifying-glass"></i>
+                  <span>Fetch Image & Item</span>
+                </button>
+              </div>
+              <p id="affiliateLinkHint" class="text-[11px] text-slate-400 mt-1.5">
+                Downloads the product photo for your promo card automatically. If a store blocks direct scraping, you can also tap "Upload / Change Card Photo".
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" id="includeAffiliateDisclosure" checked class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500/30" />
+                <span>Include affiliate disclosure in shared caption</span>
+              </label>
+
+              <button type="button" id="attachPhotoFromAffiliateBtn" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition">
+                <i class="fa-solid fa-image mr-1"></i>Upload / Change Card Photo
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Item Name / Hint right below -->
           <div class="mt-4">
             <label for="itemNotes" class="block text-xs font-medium text-slate-300 mb-1.5">
-              Item Name / Quick Hint <span class="text-slate-400 font-normal">(Optional — helps offline mode or adds brand/model context)</span>
+              Item Name / Quick Hint <span class="text-slate-400 font-normal">(Optional — adds brand, model, or promo angle)</span>
             </label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
                 <i class="fa-solid fa-box-open text-emerald-400"></i>
               </span>
-              <input type="text" id="itemNotes" placeholder="e.g., Wireless Headphones, Vintage Denim Jacket, Gaming Mouse..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+              <input type="text" id="itemNotes" placeholder="e.g., Wireless Headphones, Portable Blender, Desk Lamp..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
             </div>
           </div>
         </section>
 
-        <!-- Step 2: Optional Listing Details -->
+        <!-- Step 2: Optional Listing / Promo Details -->
         <section class="bg-slate-800/80 backdrop-blur-sm border border-slate-700/80 rounded-2xl p-5 sm:p-6 shadow-xl">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2.5">
@@ -281,20 +342,20 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Price -->
+            <!-- Price / Promo Deal -->
             <div>
-              <label for="itemPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Price</label>
+              <label for="itemPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Price / Promo Tag</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
                   <i class="fa-solid fa-tag text-emerald-400"></i>
                 </span>
-                <input type="text" id="itemPrice" placeholder="e.g., RM 85 or $45" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+                <input type="text" id="itemPrice" placeholder="e.g., RM 85, $45, or 30% OFF" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
               </div>
             </div>
 
-            <!-- Condition -->
+            <!-- Condition / Offer Type -->
             <div>
-              <label for="itemCondition" class="block text-xs font-medium text-slate-300 mb-1.5">Condition</label>
+              <label for="itemCondition" class="block text-xs font-medium text-slate-300 mb-1.5">Condition / Offer Type</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
                   <i class="fa-solid fa-sparkles text-indigo-400"></i>
@@ -302,6 +363,7 @@
                 <select id="itemCondition" class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white outline-none transition appearance-none">
                   <option value="Like New">Like New (Mint)</option>
                   <option value="Brand New">Brand New (Sealed)</option>
+                  <option value="Affiliate Pick">Affiliate Pick (Hot Deal)</option>
                   <option value="Pre-loved / Used">Pre-loved / Gently Used</option>
                   <option value="Vintage / Rare">Vintage / Collectible</option>
                 </select>
@@ -318,18 +380,18 @@
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
                   <i class="fa-solid fa-location-dot text-rose-400"></i>
                 </span>
-                <input type="text" id="itemLocation" placeholder="e.g., COD Raub / Postage available" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+                <input type="text" id="itemLocation" placeholder="e.g., Online Delivery / Free Shipping" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
               </div>
             </div>
 
-            <!-- Contact Info -->
+            <!-- Contact / CTA Label -->
             <div>
-              <label for="itemContact" class="block text-xs font-medium text-slate-300 mb-1.5">Contact (WhatsApp / DM)</label>
+              <label for="itemContact" class="block text-xs font-medium text-slate-300 mb-1.5">Contact / CTA Label</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm">
                   <i class="fa-brands fa-whatsapp text-emerald-400"></i>
                 </span>
-                <input type="text" id="itemContact" placeholder="e.g., wa.me/60123456789 or DM me" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
+                <input type="text" id="itemContact" placeholder="e.g., Tap link in bio / DM for link" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-slate-500 outline-none transition" />
               </div>
             </div>
 
@@ -360,7 +422,7 @@
               <h2 class="font-display font-bold text-base sm:text-lg text-white">AI Creative Sales Pitch</h2>
             </div>
             <span id="detectedItemBadge" class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              <i class="fa-solid fa-eye mr-1"></i><span id="detectedItemLabel">Item Detected</span>
+              <i class="fa-solid fa-wand-sparkles mr-1"></i><span id="detectedItemLabel">Item Detected</span>
             </span>
           </div>
 
@@ -393,7 +455,7 @@
           <div id="fallbackModeBanner" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 text-xs text-amber-200">
             <div class="flex items-center gap-2">
               <i class="fa-solid fa-sparkles text-amber-400 shrink-0"></i>
-              <span>Generated with <strong>Built-In Smart Engine</strong>. Configure <strong>Ollama (Offline)</strong> or a <strong>Gemini Key</strong> in AI Settings for photo vision.</span>
+              <span>Generated with <strong>Built-In Smart Engine</strong>. Configure <strong>Ollama (Offline)</strong> or a <strong>Gemini Key</strong> in AI Settings for AI product detection.</span>
             </div>
             <button type="button" id="bannerOpenSettingsBtn" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold transition">
               AI Settings
@@ -415,12 +477,12 @@
                 <label for="pitchOutput" class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Ready-to-Post Sales Sentence</label>
                 <span class="text-[11px] text-slate-400"><i class="fa-solid fa-pen text-[10px] mr-1"></i>Editable</span>
               </div>
-              <textarea id="pitchOutput" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-indigo-500 text-sm text-slate-200 leading-relaxed outline-none transition resize-y">Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence ready for WhatsApp, Instagram, TikTok, or Facebook Marketplace!</textarea>
+              <textarea id="pitchOutput" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-indigo-500 text-sm text-slate-200 leading-relaxed outline-none transition resize-y">Upload a photo or paste an affiliate link and hit Generate — AI will detect the item and craft a scroll-stopping promo pitch ready for WhatsApp, Instagram, TikTok, or Facebook!</textarea>
             </div>
 
             <div>
               <label for="hashtagsOutput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Smart Hashtags</label>
-              <input type="text" id="hashtagsOutput" value="#ForSale #Preloved #GreatDeal #MustHave #ShopLocal" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-emerald-500 text-xs font-medium text-emerald-300 outline-none transition" />
+              <input type="text" id="hashtagsOutput" value="#ForSale #GreatDeal #MustHave #ShopSmart #Recommendations" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-emerald-500 text-xs font-medium text-emerald-300 outline-none transition" />
             </div>
           </div>
         </section>
@@ -471,8 +533,8 @@
               <div id="cardImageFrame" class="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-950/90 border border-slate-700/80 flex items-center justify-center">
                 <img id="cardImageDisplay" alt="Promo Item" class="hidden w-full h-full object-contain" />
                 <div id="cardImagePlaceholder" class="text-center p-6">
-                  <i class="fa-solid fa-image text-3xl text-slate-600 mb-2"></i>
-                  <p class="text-xs text-slate-500 font-medium">Your item photo appears here</p>
+                  <i id="cardPlaceholderIcon" class="fa-solid fa-image text-3xl text-slate-600 mb-2"></i>
+                  <p id="cardPlaceholderText" class="text-xs text-slate-500 font-medium">Your item photo appears here</p>
                 </div>
               </div>
             </div>
@@ -483,17 +545,17 @@
                 Upgrade Your Everyday Setup ✨
               </h3>
               <p id="cardBodyText" class="text-xs leading-relaxed opacity-85 line-clamp-3">
-                Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence!
+                Upload a photo or paste an affiliate link and hit Generate — AI will detect the item and craft a scroll-stopping promo pitch!
               </p>
 
               <!-- Footer Metadata Bar -->
               <div id="cardFooterBar" class="pt-3 mt-2 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium opacity-90">
                 <div class="flex items-center gap-1.5 truncate max-w-[55%]">
-                  <i class="fa-solid fa-location-dot text-rose-400 shrink-0"></i>
+                  <i id="cardLocationIcon" class="fa-solid fa-location-dot text-rose-400 shrink-0"></i>
                   <span id="cardLocationText" class="truncate">DM for meetup / delivery</span>
                 </div>
                 <div class="flex items-center gap-1.5 truncate max-w-[42%]">
-                  <i class="fa-brands fa-whatsapp text-emerald-400 shrink-0"></i>
+                  <i id="cardContactIcon" class="fa-brands fa-whatsapp text-emerald-400 shrink-0"></i>
                   <span id="cardContactText" class="truncate">DM to grab yours!</span>
                 </div>
               </div>
@@ -513,7 +575,7 @@
             <i class="fa-solid fa-share-nodes text-indigo-400"></i>
             <h2 class="font-display font-bold text-base sm:text-lg text-white">Share to Social Media</h2>
           </div>
-          <p class="text-xs text-slate-400 mb-4">Copy your caption or share the promo card + text directly to your favorite apps.</p>
+          <p class="text-xs text-slate-400 mb-4">Copy your caption (including your affiliate link when in Affiliate mode) or share directly to your favorite apps.</p>
 
           <!-- Primary Actions: Copy Caption & Native Share -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
@@ -561,11 +623,11 @@
 
   <script>
     /**
-     * Snap & Sell AI — Standalone Social Media Item Seller & Promo Card Generator
-     * Supports Multi-Mode AI:
-     * 1) Live Google Gemini Vision API (via user's saved API key or sandbox environment)
-     * 2) Local Offline Ollama Vision API (http://localhost:11434 with llava / llama3.2-vision / gemma3)
-     * 3) Built-In Smart Creative Pitch Generator (works 100% offline in English & Bahasa Melayu)
+     * Snap & Sell AI — Standalone Social Media Item Seller, Affiliate Link Promoter & Promo Card Generator
+     * Supports:
+     * - Photo Mode (inspects uploaded image to identify item & write pitch)
+     * - Affiliate Link Mode (downloads product image for promo card, detects item from URL/metadata & writes affiliate promo)
+     * - Multi-Mode AI: Google Gemini API (gemini-3.5-flash-lite), Local Ollama API, and Built-In Smart Engine
      */
 
     const STORAGE_KEY_API = 'snapsell_gemini_api_key';
@@ -577,13 +639,16 @@
     // 1. APPLICATION STATE
     // ==========================================
     const state = {
+      sourceMode: 'photo',       // 'photo' | 'affiliate'
       imageBase64: null,       // Pure base64 string without data URL prefix
       imageMimeType: null,     // e.g., 'image/jpeg'
       imageDataUrl: null,      // Full Data URL for rendering
       imageElement: null,      // Loaded HTMLImageElement for Canvas drawing
+      extractedLinkMeta: null, // { title, description, image, domain, slugHint }
       selectedVibe: 'Catchy & Fun',
       cardTheme: 'dark',       // 'dark' | 'minimal' | 'bold'
       isGenerating: false,
+      isDetectingLink: false,
       aiProvider: localStorage.getItem(STORAGE_KEY_PROVIDER) || 'gemini', // 'gemini' | 'ollama' | 'builtin'
       userApiKey: localStorage.getItem(STORAGE_KEY_API) || '',
       ollamaUrl: localStorage.getItem(STORAGE_KEY_OLLAMA_URL) || 'http://localhost:11434',
@@ -614,6 +679,16 @@
       clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
       fallbackModeBanner: document.getElementById('fallbackModeBanner'),
       bannerOpenSettingsBtn: document.getElementById('bannerOpenSettingsBtn'),
+
+      sourceModeBtns: document.querySelectorAll('.source-mode-btn'),
+      photoSourcePanel: document.getElementById('photoSourcePanel'),
+      affiliateSourcePanel: document.getElementById('affiliateSourcePanel'),
+      affiliateUrlInput: document.getElementById('affiliateUrlInput'),
+      scanAffiliateLinkBtn: document.getElementById('scanAffiliateLinkBtn'),
+      scanLinkIcon: document.getElementById('scanLinkIcon'),
+      affiliateLinkHint: document.getElementById('affiliateLinkHint'),
+      includeAffiliateDisclosure: document.getElementById('includeAffiliateDisclosure'),
+      attachPhotoFromAffiliateBtn: document.getElementById('attachPhotoFromAffiliateBtn'),
 
       dropZone: document.getElementById('dropZone'),
       imageInput: document.getElementById('imageInput'),
@@ -647,10 +722,14 @@
       cardImageFrame: document.getElementById('cardImageFrame'),
       cardImageDisplay: document.getElementById('cardImageDisplay'),
       cardImagePlaceholder: document.getElementById('cardImagePlaceholder'),
+      cardPlaceholderIcon: document.getElementById('cardPlaceholderIcon'),
+      cardPlaceholderText: document.getElementById('cardPlaceholderText'),
       cardHeadlineText: document.getElementById('cardHeadlineText'),
       cardBodyText: document.getElementById('cardBodyText'),
       cardFooterBar: document.getElementById('cardFooterBar'),
+      cardLocationIcon: document.getElementById('cardLocationIcon'),
       cardLocationText: document.getElementById('cardLocationText'),
+      cardContactIcon: document.getElementById('cardContactIcon'),
       cardContactText: document.getElementById('cardContactText'),
 
       downloadCardBtn: document.getElementById('downloadCardBtn'),
@@ -671,11 +750,13 @@
       const colors = {
         success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
         error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
         info: 'bg-slate-800/95 border-slate-600 text-slate-100'
       };
       const icons = {
         success: 'fa-circle-check text-emerald-400',
         error: 'fa-circle-exclamation text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
         info: 'fa-circle-info text-indigo-400'
       };
 
@@ -690,24 +771,60 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
-      }, 3400);
+      }, 3600);
     }
 
     // ==========================================
-    // 4. IMAGE UPLOAD & SAMPLE DEMO GENERATOR
+    // 4. SOURCE MODE SWITCHING (PHOTO VS AFFILIATE LINK)
     // ==========================================
-    function handleImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('Please select a valid image file (JPG, PNG, WEBP).', 'error');
-        return;
+    function updateGenerateButtonLabel() {
+      if (els.generateBtnIcon.classList.contains('fa-spinner')) return;
+      els.generateBtnText.textContent = state.sourceMode === 'affiliate'
+        ? 'Detect Item & Generate Affiliate Pitch'
+        : 'Generate Sales Pitch from Photo';
+    }
+
+    function setSourceMode(mode) {
+      state.sourceMode = mode;
+
+      els.sourceModeBtns.forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'source-mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5'
+          : 'source-mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+      });
+
+      els.photoSourcePanel.classList.toggle('hidden', mode !== 'photo');
+      els.affiliateSourcePanel.classList.toggle('hidden', mode !== 'affiliate');
+
+      if (mode === 'affiliate') {
+        if (els.itemCondition.value === 'Like New') {
+          els.itemCondition.value = 'Affiliate Pick';
+        }
+        if (!els.itemLocation.value.trim()) {
+          els.itemLocation.value = 'Online Store / Delivery';
+        }
+        if (!els.itemContact.value.trim()) {
+          els.itemContact.value = 'Tap link to shop';
+        }
+        els.cardPlaceholderIcon.className = 'fa-solid fa-link text-3xl text-indigo-400/70 mb-2';
+        els.cardPlaceholderText.textContent = 'Paste an affiliate link to download its photo or upload one';
+      } else {
+        els.cardPlaceholderIcon.className = 'fa-solid fa-image text-3xl text-slate-600 mb-2';
+        els.cardPlaceholderText.textContent = 'Your item photo appears here';
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target.result;
+      updateGenerateButtonLabel();
+      syncPromoCardLive();
+    }
+
+    // ==========================================
+    // 5. IMAGE UPLOAD & SAMPLE DEMO GENERATOR
+    // ==========================================
+    function setImageFromDataUrl(dataUrl, notifyMsg = null) {
+      return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
-          // Resize huge camera photos cleanly (max 1280px) so API & Canvas remain fast
           const maxDim = 1280;
           let width = img.width;
           let height = img.height;
@@ -737,11 +854,26 @@
             state.imageElement = finalImg;
             updateImageUI();
             syncPromoCardLive();
-            showToast('Photo loaded! Ready to generate your sales pitch.', 'success');
+            if (notifyMsg) showToast(notifyMsg, 'success');
+            resolve(true);
           };
+          finalImg.onerror = () => resolve(false);
           finalImg.src = compressedDataUrl;
         };
+        img.onerror = () => resolve(false);
         img.src = dataUrl;
+      });
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, WEBP).', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImageFromDataUrl(e.target.result, 'Photo loaded! Ready to generate your sales pitch.');
       };
       reader.readAsDataURL(file);
     }
@@ -769,7 +901,7 @@
     }
 
     function loadSampleDemoPhoto() {
-      // Render a crisp studio product illustration onto an offscreen canvas so zero external URLs are needed
+      setSourceMode('photo');
       const sampleCanvas = document.createElement('canvas');
       sampleCanvas.width = 800;
       sampleCanvas.height = 600;
@@ -781,14 +913,12 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 800, 600);
 
-      // Soft studio spotlight
       const spot = ctx.createRadialGradient(400, 290, 30, 400, 290, 280);
       spot.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
       spot.addColorStop(1, 'rgba(15, 23, 42, 0)');
       ctx.fillStyle = spot;
       ctx.fillRect(0, 0, 800, 600);
 
-      // Retro Sneaker / Headphones Studio Vector Art
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 18;
       ctx.lineCap = 'round';
@@ -796,7 +926,6 @@
       ctx.arc(400, 290, 135, Math.PI, 0, false);
       ctx.stroke();
 
-      // Ear cups
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = '#6366f1';
       ctx.lineWidth = 8;
@@ -819,27 +948,297 @@
       ctx.fillText('Matte Black & Emerald Edition • Sample Item', 400, 505);
 
       const dataUrl = sampleCanvas.toDataURL('image/jpeg', 0.92);
-      state.imageDataUrl = dataUrl;
-      state.imageBase64 = dataUrl.split(',')[1];
-      state.imageMimeType = 'image/jpeg';
-
-      const img = new Image();
-      img.onload = () => {
-        state.imageElement = img;
-        els.itemPrice.value = 'RM 149';
-        els.itemCondition.value = 'Like New';
-        els.itemLocation.value = 'COD / Free Postage';
-        els.itemContact.value = 'DM or WhatsApp';
-        els.itemNotes.value = 'Wireless Studio ANC Headphones';
-        updateImageUI();
-        syncPromoCardLive();
-        showToast('Sample item loaded! Click "Generate Sales Pitch" to test AI.', 'info');
-      };
-      img.src = dataUrl;
+      els.itemPrice.value = 'RM 149';
+      els.itemCondition.value = 'Like New';
+      els.itemLocation.value = 'COD / Free Postage';
+      els.itemContact.value = 'DM or WhatsApp';
+      els.itemNotes.value = 'Wireless Studio ANC Headphones';
+      setImageFromDataUrl(dataUrl, 'Sample item loaded! Click "Generate Sales Pitch" to test AI.');
     }
 
     // ==========================================
-    // 5. MULTI-MODE AI ENGINE (GEMINI + OLLAMA OFFLINE + BUILT-IN)
+    // 6. AFFILIATE LINK PARSER, IMAGE DOWNLOADER & METADATA SCANNER
+    // ==========================================
+    function normalizeAffiliateUrl(rawUrl) {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return null;
+      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      try {
+        return new URL(withScheme);
+      } catch {
+        return null;
+      }
+    }
+
+    function extractCluesFromUrl(urlObj) {
+      const hostname = urlObj.hostname.replace(/^www\./i, '');
+      const isDirectImage = /\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(urlObj.pathname);
+      const segments = urlObj.pathname
+        .split('/')
+        .filter(Boolean)
+        .filter((seg) => !/^(dp|gp|product|item|p|i|buy|shop|store|aff|ref|s|en|my|sg|id|th|ph|vn)$/i.test(seg))
+        .filter((seg) => !/^[a-z0-9]{10,}$/i.test(seg) || seg.includes('-'));
+
+      const rawSlug = segments.slice(-2).join(' ');
+      const cleanedSlug = decodeURIComponent(rawSlug)
+        .replace(/\.[a-z0-9]{2,5}$/i, '')
+        .replace(/[-_+]+/g, ' ')
+        .replace(/\b(i\.\d+\.\d+|b0[a-z0-9]{8,})\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const queryHints = [];
+      for (const [k, v] of urlObj.searchParams.entries()) {
+        if (/^(q|query|keyword|title|name|product|item|img|image|url)$/i.test(k) && v.trim()) {
+          queryHints.push(v.trim());
+        }
+      }
+
+      const platformGuess = /shopee/i.test(hostname)
+        ? 'Shopee'
+        : /lazada/i.test(hostname)
+          ? 'Lazada'
+          : /amzn|amazon/i.test(hostname)
+            ? 'Amazon'
+            : /tiktok/i.test(hostname)
+              ? 'TikTok Shop'
+              : /aliexpress/i.test(hostname)
+                ? 'AliExpress'
+                : hostname;
+
+      return {
+        url: urlObj.href,
+        hostname,
+        platformGuess,
+        directImageUrl: isDirectImage ? urlObj.href : '',
+        slugHint: [cleanedSlug, ...queryHints.filter((h) => !/^https?:\/\//i.test(h))].filter(Boolean).join(' — ').slice(0, 140)
+      };
+    }
+
+    function extractImageFromJsonLd(doc, baseUrl) {
+      const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+      for (const s of scripts) {
+        try {
+          const parsed = JSON.parse(s.textContent || '');
+          const items = Array.isArray(parsed) ? parsed : [parsed, ...(Array.isArray(parsed['@graph']) ? parsed['@graph'] : [])];
+          for (const node of items) {
+            if (!node || typeof node !== 'object') continue;
+            const imgField = node.image || node.thumbnailUrl;
+            const candidate = Array.isArray(imgField)
+              ? (typeof imgField[0] === 'string' ? imgField[0] : imgField[0]?.url)
+              : (typeof imgField === 'string' ? imgField : imgField?.url);
+            if (candidate && typeof candidate === 'string') {
+              return new URL(candidate, baseUrl).href;
+            }
+          }
+        } catch {
+          // Ignore malformed JSON-LD blocks
+        }
+      }
+      return '';
+    }
+
+    async function fetchLinkMetadataBestEffort(urlStr) {
+      const proxies = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(urlStr)}`,
+        `https://corsproxy.io/?${encodeURIComponent(urlStr)}`
+      ];
+
+      for (const proxyUrl of proxies) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(proxyUrl, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const html = await res.text();
+          if (!html || html.length < 100) continue;
+
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute('content')
+            || doc.querySelector('meta[name="twitter:title"]')?.getAttribute('content')
+            || doc.querySelector('title')?.textContent
+            || '';
+          const ogDesc = doc.querySelector('meta[property="og:description"]')?.getAttribute('content')
+            || doc.querySelector('meta[name="description"]')?.getAttribute('content')
+            || '';
+          let ogImage = doc.querySelector('meta[property="og:image"]')?.getAttribute('content')
+            || doc.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
+            || doc.querySelector('link[rel="image_src"]')?.getAttribute('href')
+            || extractImageFromJsonLd(doc, urlStr)
+            || '';
+
+          if (!ogImage) {
+            const imgs = Array.from(doc.querySelectorAll('img[src]'));
+            const bestImg = imgs.find((img) => {
+              const src = img.getAttribute('src') || '';
+              if (!src || /^data:|svg|logo|icon|avatar|pixel|tracking|sprite/i.test(src)) return false;
+              const w = parseInt(img.getAttribute('width') || '0', 10);
+              return !w || w >= 180;
+            });
+            if (bestImg) {
+              ogImage = bestImg.getAttribute('src') || '';
+            }
+          }
+
+          if (ogImage && !/^https?:\/\//i.test(ogImage)) {
+            try {
+              ogImage = new URL(ogImage, urlStr).href;
+            } catch {
+              ogImage = '';
+            }
+          }
+
+          const cleanTitle = ogTitle.replace(/\s+/g, ' ').trim();
+          const cleanDesc = ogDesc.replace(/\s+/g, ' ').trim();
+          if (cleanTitle || cleanDesc || ogImage) {
+            return { title: cleanTitle, description: cleanDesc, image: ogImage };
+          }
+        } catch {
+          // Try next proxy
+        }
+      }
+      return null;
+    }
+
+    async function downloadImageViaImgTag(srcUrl, useCors = false) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        if (useCors) img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 5500);
+
+        img.onload = () => {
+          clearTimeout(timer);
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              resolve(null);
+              return;
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.9));
+          } catch {
+            resolve(null);
+          }
+        };
+
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+
+        img.src = srcUrl;
+      });
+    }
+
+    async function downloadAffiliateImageToCard(imageUrl) {
+      if (!imageUrl) return false;
+
+      const candidates = [
+        imageUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(imageUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(imageUrl)}`
+      ];
+
+      for (const candidate of candidates) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(candidate, { signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const blob = await res.blob();
+            if (blob.type.startsWith('image/')) {
+              const dataUrl = await new Promise((resolve) => {
+                const r = new FileReader();
+                r.onload = (e) => resolve(e.target.result);
+                r.onerror = () => resolve(null);
+                r.readAsDataURL(blob);
+              });
+              if (dataUrl && await setImageFromDataUrl(dataUrl)) {
+                return true;
+              }
+            }
+          }
+        } catch {
+          // Fall through to <img> canvas loader
+        }
+
+        const dataUrlFromImg = await downloadImageViaImgTag(candidate, true);
+        if (dataUrlFromImg && await setImageFromDataUrl(dataUrlFromImg)) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    async function scanAffiliateLink(silent = false) {
+      if (state.isDetectingLink) return null;
+      const parsedUrl = normalizeAffiliateUrl(els.affiliateUrlInput.value);
+      if (!parsedUrl) {
+        if (!silent) showToast('Please paste a valid affiliate link (e.g., https://...).', 'error');
+        return null;
+      }
+
+      state.isDetectingLink = true;
+      els.scanAffiliateLinkBtn.disabled = true;
+      els.scanLinkIcon.className = 'fa-solid fa-spinner fa-spin';
+
+      const clues = extractCluesFromUrl(parsedUrl);
+      const fetchedMeta = await fetchLinkMetadataBestEffort(parsedUrl.href);
+      const resolvedImageUrl = fetchedMeta?.image || clues.directImageUrl || '';
+
+      state.extractedLinkMeta = {
+        ...clues,
+        title: fetchedMeta?.title || '',
+        description: fetchedMeta?.description || '',
+        image: resolvedImageUrl
+      };
+
+      const detectedName = fetchedMeta?.title || clues.slugHint || '';
+      if (detectedName && !els.itemNotes.value.trim()) {
+        els.itemNotes.value = detectedName.slice(0, 90);
+      }
+
+      let imageDownloaded = false;
+      if (resolvedImageUrl) {
+        imageDownloaded = await downloadAffiliateImageToCard(resolvedImageUrl);
+      }
+
+      if (!silent) {
+        if (imageDownloaded && detectedName) {
+          els.affiliateLinkHint.textContent = `Downloaded image & detected "${detectedName.slice(0, 75)}" from ${clues.platformGuess}.`;
+          els.affiliateLinkHint.className = 'text-[11px] text-emerald-400 mt-1.5';
+          showToast('Product image added to promo card & item detected!', 'success');
+        } else if (imageDownloaded) {
+          els.affiliateLinkHint.textContent = `Downloaded product image from ${clues.platformGuess} into your promo card.`;
+          els.affiliateLinkHint.className = 'text-[11px] text-emerald-400 mt-1.5';
+          showToast('Product image downloaded onto promo card!', 'success');
+        } else if (detectedName) {
+          els.affiliateLinkHint.textContent = `Detected "${detectedName.slice(0, 75)}" (${clues.platformGuess}), but the store blocked image download. Tap "Upload / Change Card Photo" to add a picture.`;
+          els.affiliateLinkHint.className = 'text-[11px] text-amber-300 mt-1.5';
+          showToast('Item detected! Store blocked image download — attach a photo if desired.', 'warning');
+        } else {
+          els.affiliateLinkHint.textContent = `Could not auto-fetch image/title from ${clues.platformGuess}. Enter an item hint or tap "Upload / Change Card Photo" to add a picture.`;
+          els.affiliateLinkHint.className = 'text-[11px] text-amber-300 mt-1.5';
+          showToast('Link saved. Add an item hint or card photo if the store blocks scraping.', 'info');
+        }
+      }
+
+      state.isDetectingLink = false;
+      els.scanAffiliateLinkBtn.disabled = false;
+      els.scanLinkIcon.className = 'fa-solid fa-magnifying-glass';
+      return state.extractedLinkMeta;
+    }
+
+    // ==========================================
+    // 7. MULTI-MODE AI ENGINE (GEMINI + OLLAMA OFFLINE + BUILT-IN)
     // ==========================================
     function updateApiKeyIndicator() {
       if (state.aiProvider === 'ollama') {
@@ -985,77 +1384,147 @@
 
     /**
      * Built-in Creative Sales Pitch Generator (100% Standalone / Offline Ready)
-     * Crafts tailored hooks, sentences, and hashtags across English & Bahasa Melayu.
+     * Supports both Photo Selling and Affiliate Link Promotion in English & Bahasa Melayu.
      */
-    function generateBuiltInSmartPitch({ itemHint, price, condition, location, vibe, language }) {
-      const hasName = Boolean(itemHint && itemHint.trim());
-      const cleanName = hasName ? itemHint.trim() : (language === 'Bahasa Melayu' ? 'Item Istimewa Ini' : 'This Gem');
-      const shortTag = hasName
-        ? '#' + cleanName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 18)
-        : (language === 'Bahasa Melayu' ? '#BarangBaik' : '#MustHave');
+    function generateBuiltInSmartPitch({
+      isAffiliate,
+      affiliateUrl,
+      linkMeta,
+      itemHint,
+      price,
+      condition,
+      location,
+      vibe,
+      language
+    }) {
+      const inferredName = (itemHint && itemHint.trim())
+        || (linkMeta?.title && linkMeta.title.trim())
+        || (linkMeta?.slugHint && linkMeta.slugHint.trim())
+        || '';
 
-      const pricePhraseEn = price ? ` Grab it now for just ${price}!` : ' Letting it go at a super friendly price!';
-      const pricePhraseBm = price ? ` Harga kasih sayang cuma ${price} sahaja!` : ' Harga memang berbaloi untuk anda!';
-      const locPhraseEn = location ? ` Available via ${location}.` : ' Ready for fast meetup or delivery.';
-      const locPhraseBm = location ? ` Boleh ${location}.` : ' Sedia untuk COD atau pos laju.';
+      const cleanName = inferredName
+        ? inferredName.slice(0, 65)
+        : (language === 'Bahasa Melayu' ? 'Produk Pilihan Ini' : 'This Featured Pick');
+
+      const shortTag = inferredName
+        ? '#' + cleanName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 18)
+        : (language === 'Bahasa Melayu' ? '#Rekomendasi' : '#AffiliatePick');
+
+      const pricePhraseEn = price ? ` Deal tag: ${price}!` : ' Great value pick worth checking out!';
+      const pricePhraseBm = price ? ` Tawaran menarik: ${price}!` : ' Pilihan berbaloi untuk anda!';
+      const locPhraseEn = location ? ` ${location}.` : (isAffiliate ? ' Easy online ordering.' : ' Ready for fast meetup or delivery.');
+      const locPhraseBm = location ? ` ${location}.` : (isAffiliate ? ' Mudah dibeli secara online.' : ' Sedia untuk COD atau pos laju.');
+      const linkLineEn = isAffiliate && affiliateUrl ? `\n👉 Shop via link: ${affiliateUrl}` : '';
+      const linkLineBm = isAffiliate && affiliateUrl ? `\n👉 Link pembelian: ${affiliateUrl}` : '';
 
       const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
       if (language === 'Bahasa Melayu') {
-        const templatesBm = {
-          'Catchy & Fun': {
-            hooks: [
-              `Serius Lawa! ${cleanName} Untuk Dilepaskan ✨`,
-              `Upgrade Gaya Anda Dengan ${cleanName} 🔥`,
-              `Rezeki Siapa Cepat! ${cleanName} (${condition}) 😍`
-            ],
-            pitches: [
-              `Tengok gambar pun dah tahu kualiti padu! ${cleanName} dalam keadaan ${condition.toLowerCase()} mencari tuan baru yang bertuah.${pricePhraseBm}${locPhraseBm} DM sekarang sebelum disambar orang!`,
-              `Mencari ${cleanName} yang masih tip-top? Yang ini memang pilihan tepat — keadaan ${condition.toLowerCase()} dan dijaga rapi.${pricePhraseBm}${locPhraseBm} Siapa cepat dia dapat!`
-            ],
-            hashtags: `${shortTag} #BarangPreloved #MurahMurah #JualMurah #CODMalaysia #Rezeki`
-          },
-          'Urgent & Deal-Focused': {
-            hooks: [
-              `JUALAN PANTAS: ${cleanName} Harga Berbaloi ⚡`,
-              `Siapa Cepat Dia Dapat — ${cleanName} 🔥`,
-              `Tawaran Terhad! ${cleanName} (${condition}) 💥`
-            ],
-            pitches: [
-              `Nak letgo cepat ${cleanName} (kondisi: ${condition.toLowerCase()})! Susah nak jumpa tawaran macam ni lagi.${pricePhraseBm}${locPhraseBm} Terus WhatsApp/DM sekarang sebelum terlepas!`,
-              `First come, first served! ${cleanName} sedia untuk bertukar tangan dalam keadaan ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm} Roger segera untuk lock item ini!`
-            ],
-            hashtags: `${shortTag} #LetgoMurah #JualCepat #Promosi #TrustedSeller #Malaysia`
-          },
-          'Aesthetic & Minimalist': {
-            hooks: [
-              `Ringkas, Kemas & Bergaya: ${cleanName} 🌿`,
-              `Pilihan Minimalis — ${cleanName} ✨`,
-              `Sentuhan Eksklusif Dengan ${cleanName} 🤍`
-            ],
-            pitches: [
-              `Rekaan kemas yang melengkapkan gaya harian anda. ${cleanName} ini berada dalam keadaan ${condition.toLowerCase()} dan sedia untuk dimiliki.${pricePhraseBm}${locPhraseBm} Hubungi untuk maklumat lanjut.`,
-              `Satu koleksi menarik untuk anda yang menghargai kualiti. ${cleanName} (${condition.toLowerCase()}) kini sedia untuk dilepaskan.${pricePhraseBm}${locPhraseBm}`
-            ],
-            hashtags: `${shortTag} #Minimalis #GayaHidup #PrelovedMalaysia #Koleksi #Aesthetic`
-          },
-          'Storytelling & Warm': {
-            hooks: [
-              `Mencari Tuan Baru Buat ${cleanName} 💛`,
-              `Dijaga Rapi, Kini Sedia Untuk Anda ✨`,
-              `Kongsi Manfaat ${cleanName} Bersama Anda 🤍`
-            ],
-            pitches: [
-              `${cleanName} ini memang dijaga dengan penuh cermat (keadaan ${condition.toLowerCase()}), namun kini tiba masanya ia berbakti kepada pemilik baru pula.${pricePhraseBm}${locPhraseBm} Berminat? Jom sembang di DM!`,
-              `Daripada tersimpan sahaja, lebih baik ${cleanName} ini menggembirakan tuan baru yang memerlukannya. Kondisi masih ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm}`
-            ],
-            hashtags: `${shortTag} #PrelovedBerbaloi #JualSantai #BarangBaik #KongsiRezeki #Malaysia`
-          }
-        };
+        const templatesBm = isAffiliate
+          ? {
+              'Catchy & Fun': {
+                hooks: [
+                  `Jumpa Barang Best! ${cleanName} Memang Berbaloi ✨`,
+                  `Wajib Tengok: ${cleanName} Pilihan Ramai 🔥`,
+                  `Rekomendasi Padu Minggu Ini — ${cleanName} 😍`
+                ],
+                pitches: [
+                  `Tengah cari ${cleanName} yang praktikal dan menarik? Ini antara pilihan yang senang nak jatuh hati — kualiti mantap dan sesuai untuk kegunaan harian.${pricePhraseBm}${locPhraseBm}${linkLineBm}`,
+                  `Satu lagi item menarik yang patut masuk wishlist anda! ${cleanName} ni memang memudahkan urusan harian tanpa pening kepala.${pricePhraseBm}${locPhraseBm}${linkLineBm}`
+                ],
+                hashtags: `${shortTag} #RekomendasiShopee #BarangBest #ProdukViral #BerbaloiBeli #AffiliateMY`
+              },
+              'Urgent & Deal-Focused': {
+                hooks: [
+                  `DEAL HOT: ${cleanName} Jangan Terlepas ⚡`,
+                  `Promosi Menarik — ${cleanName} 🔥`,
+                  `Rebut Tawaran ${cleanName} Sebelum Habis 💥`
+                ],
+                pitches: [
+                  `Kalau nampak promo macam ni memang sayang kalau dilepaskan! Semak tawaran terkini untuk ${cleanName} sekarang sebelum stok atau harga promo berubah.${pricePhraseBm}${locPhraseBm}${linkLineBm}`,
+                  `Cepat klik sebelum terlepas — ${cleanName} sedang jadi tumpuan ramai pembeli bijak!${pricePhraseBm}${locPhraseBm}${linkLineBm}`
+                ],
+                hashtags: `${shortTag} #PromoHebat #HargaRuntuh #BarangMurah #ShopeeFinds #Jimat`
+              },
+              'Aesthetic & Minimalist': {
+                hooks: [
+                  `Kemas & Bergaya: ${cleanName} 🌿`,
+                  `Pilihan Minimalis — ${cleanName} ✨`,
+                  `Sentuhan Praktikal Dengan ${cleanName} 🤍`
+                ],
+                pitches: [
+                  `Rekaan ringkas dan kemas untuk melengkapkan ruang serta rutin harian anda. ${cleanName} ini sesuai untuk gaya hidup yang lebih teratur.${pricePhraseBm}${locPhraseBm}${linkLineBm}`,
+                  `Pilihan bersih dan fungsional untuk anda yang sukakan barang berkualiti — ${cleanName}.${pricePhraseBm}${locPhraseBm}${linkLineBm}`
+                ],
+                hashtags: `${shortTag} #MinimalistFinds #AestheticHome #GayaModen #Rekomendasi #Lifestyle`
+              },
+              'Storytelling & Warm': {
+                hooks: [
+                  `Kongsikan Barang Berguna: ${cleanName} 💛`,
+                  `Pilihan Jujur Untuk Anda — ${cleanName} ✨`,
+                  `Suka Sangat Dengan Idea ${cleanName} Ni 🤍`
+                ],
+                pitches: [
+                  `Kadang-kadang barang kecil macam ${cleanName} inilah yang paling banyak membantu rutin harian kita. Saya kongsikan link supaya senang anda tengok sendiri detailnya.${pricePhraseBm}${locPhraseBm}${linkLineBm}`,
+                  `Kalau anda sedang survey ${cleanName}, boleh tengok info penuh melalui pautan di bawah sebelum buat keputusan.${pricePhraseBm}${locPhraseBm}${linkLineBm}`
+                ],
+                hashtags: `${shortTag} #KongsiBarangBest #ReviewJujur #Rekomendasi #BarangBerguna #Malaysia`
+              }
+            }
+          : {
+              'Catchy & Fun': {
+                hooks: [
+                  `Serius Lawa! ${cleanName} Untuk Dilepaskan ✨`,
+                  `Upgrade Gaya Anda Dengan ${cleanName} 🔥`,
+                  `Rezeki Siapa Cepat! ${cleanName} (${condition}) 😍`
+                ],
+                pitches: [
+                  `Tengok gambar pun dah tahu kualiti padu! ${cleanName} dalam keadaan ${condition.toLowerCase()} mencari tuan baru yang bertuah.${pricePhraseBm}${locPhraseBm} DM sekarang sebelum disambar orang!`,
+                  `Mencari ${cleanName} yang masih tip-top? Yang ini memang pilihan tepat — keadaan ${condition.toLowerCase()} dan dijaga rapi.${pricePhraseBm}${locPhraseBm} Siapa cepat dia dapat!`
+                ],
+                hashtags: `${shortTag} #BarangPreloved #MurahMurah #JualMurah #CODMalaysia #Rezeki`
+              },
+              'Urgent & Deal-Focused': {
+                hooks: [
+                  `JUALAN PANTAS: ${cleanName} Harga Berbaloi ⚡`,
+                  `Siapa Cepat Dia Dapat — ${cleanName} 🔥`,
+                  `Tawaran Terhad! ${cleanName} (${condition}) 💥`
+                ],
+                pitches: [
+                  `Nak letgo cepat ${cleanName} (kondisi: ${condition.toLowerCase()})! Susah nak jumpa tawaran macam ni lagi.${pricePhraseBm}${locPhraseBm} Terus WhatsApp/DM sekarang sebelum terlepas!`,
+                  `First come, first served! ${cleanName} sedia untuk bertukar tangan dalam keadaan ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm} Roger segera untuk lock item ini!`
+                ],
+                hashtags: `${shortTag} #LetgoMurah #JualCepat #Promosi #TrustedSeller #Malaysia`
+              },
+              'Aesthetic & Minimalist': {
+                hooks: [
+                  `Ringkas, Kemas & Bergaya: ${cleanName} 🌿`,
+                  `Pilihan Minimalis — ${cleanName} ✨`,
+                  `Sentuhan Eksklusif Dengan ${cleanName} 🤍`
+                ],
+                pitches: [
+                  `Rekaan kemas yang melengkapkan gaya harian anda. ${cleanName} ini berada dalam keadaan ${condition.toLowerCase()} dan sedia untuk dimiliki.${pricePhraseBm}${locPhraseBm} Hubungi untuk maklumat lanjut.`,
+                  `Satu koleksi menarik untuk anda yang menghargai kualiti. ${cleanName} (${condition.toLowerCase()}) kini sedia untuk dilepaskan.${pricePhraseBm}${locPhraseBm}`
+                ],
+                hashtags: `${shortTag} #Minimalis #GayaHidup #PrelovedMalaysia #Koleksi #Aesthetic`
+              },
+              'Storytelling & Warm': {
+                hooks: [
+                  `Mencari Tuan Baru Buat ${cleanName} 💛`,
+                  `Dijaga Rapi, Kini Sedia Untuk Anda ✨`,
+                  `Kongsi Manfaat ${cleanName} Bersama Anda 🤍`
+                ],
+                pitches: [
+                  `${cleanName} ini memang dijaga dengan penuh cermat (keadaan ${condition.toLowerCase()}), namun kini tiba masanya ia berbakti kepada pemilik baru pula.${pricePhraseBm}${locPhraseBm} Berminat? Jom sembang di DM!`,
+                  `Daripada tersimpan sahaja, lebih baik ${cleanName} ini menggembirakan tuan baru yang memerlukannya. Kondisi masih ${condition.toLowerCase()}.${pricePhraseBm}${locPhraseBm}`
+                ],
+                hashtags: `${shortTag} #PrelovedBerbaloi #JualSantai #BarangBaik #KongsiRezeki #Malaysia`
+              }
+            };
 
         const group = templatesBm[vibe] || templatesBm['Catchy & Fun'];
         return {
-          detectedItem: hasName ? cleanName : 'Item Sedia Dijual',
+          detectedItem: inferredName ? cleanName : (isAffiliate ? 'Produk Affiliate' : 'Item Sedia Dijual'),
           headline: pickRandom(group.hooks),
           salesPitch: pickRandom(group.pitches),
           hashtags: group.hashtags
@@ -1063,60 +1532,111 @@
       }
 
       // English Templates
-      const templatesEn = {
-        'Catchy & Fun': {
-          hooks: [
-            `Meet Your Next Favorite: ${cleanName} ✨`,
-            `Upgrade Your Setup With ${cleanName} 🚀`,
-            `Too Good to Pass Up: ${cleanName} 😍`
-          ],
-          pitches: [
-            `Look at that clean condition! ${cleanName} (${condition.toLowerCase()}) is ready to level up your daily routine without breaking the bank.${pricePhraseEn}${locPhraseEn} Send a quick DM before someone else claims it!`,
-            `Spotted: a total crowd-pleaser! This ${condition.toLowerCase()} ${cleanName} looks just as great in person as it does in the photo.${pricePhraseEn}${locPhraseEn} Message now to make it yours!`
-          ],
-          hashtags: `${shortTag} #ForSale #GreatDeal #MustHave #ShopSmart #Preloved`
-        },
-        'Urgent & Deal-Focused': {
-          hooks: [
-            `FLASH DEAL: ${cleanName} Priced to Move ⚡`,
-            `First Come, First Served — ${cleanName} 🔥`,
-            `Steal Alert: ${cleanName} (${condition}) 💥`
-          ],
-          pitches: [
-            `Priced for a quick sale! Letting go of ${cleanName} in ${condition.toLowerCase()} condition — you won't find value like this every day.${pricePhraseEn}${locPhraseEn} DM right now to lock it in before it's gone!`,
-            `Don't sleep on this bargain! ${cleanName} (${condition.toLowerCase()}) is ready for immediate handover.${pricePhraseEn}${locPhraseEn} Message today to grab it first!`
-          ],
-          hashtags: `${shortTag} #FlashSale #BargainHunt #FastDeal #StealDeal #ForSale`
-        },
-        'Aesthetic & Minimalist': {
-          hooks: [
-            `Clean Lines & Everyday Utility: ${cleanName} 🌿`,
-            `Curated & Minimal — ${cleanName} ✨`,
-            `Effortless Style With ${cleanName} 🤍`
-          ],
-          pitches: [
-            `Thoughtfully kept in ${condition.toLowerCase()} condition, ${cleanName} brings effortless style and everyday functionality to your space.${pricePhraseEn}${locPhraseEn} Reach out if you'd like to make it yours.`,
-            `A timeless piece ready for its next chapter. ${cleanName} (${condition.toLowerCase()}) blends seamlessly into any modern setup.${pricePhraseEn}${locPhraseEn}`
-          ],
-          hashtags: `${shortTag} #MinimalistStyle #CuratedFinds #Aesthetic #CleanDesign #ForSale`
-        },
-        'Storytelling & Warm': {
-          hooks: [
-            `Looking for a New Home: ${cleanName} 💛`,
-            `Well-Loved & Ready for Its Next Chapter ✨`,
-            `Passing On a Great Find: ${cleanName} 🤍`
-          ],
-          pitches: [
-            `This ${cleanName} has been cared for thoughtfully (${condition.toLowerCase()} condition) and is ready to bring just as much joy to its next owner.${pricePhraseEn}${locPhraseEn} Drop a message if you'd love to give it a new home!`,
-            `Rather than letting ${cleanName} sit unused, I'm passing this ${condition.toLowerCase()} gem along to someone who will put it to great use.${pricePhraseEn}${locPhraseEn} Feel free to DM with any questions!`
-          ],
-          hashtags: `${shortTag} #PrelovedGem #SecondLife #SustainableShopping #GoodFinds #ForSale`
-        }
-      };
+      const templatesEn = isAffiliate
+        ? {
+            'Catchy & Fun': {
+              hooks: [
+                `Found a Good One: ${cleanName} ✨`,
+                `Worth Checking Out: ${cleanName} 🔥`,
+                `Daily Pick You'll Love — ${cleanName} 😍`
+              ],
+              pitches: [
+                `If you've been eyeing ${cleanName}, this is a great find to check out — practical, eye-catching, and easy to add to your routine.${pricePhraseEn}${locPhraseEn}${linkLineEn}`,
+                `Spotted a smart everyday upgrade! ${cleanName} brings solid utility and style without overcomplicating things.${pricePhraseEn}${locPhraseEn}${linkLineEn}`
+              ],
+              hashtags: `${shortTag} #AffiliateFinds #ProductRecommendation #MustHave #SmartShopping #Deals`
+            },
+            'Urgent & Deal-Focused': {
+              hooks: [
+                `HOT PICK: ${cleanName} Check Deal Before It Ends ⚡`,
+                `Trending Deal — ${cleanName} 🔥`,
+                `Grab the Offer on ${cleanName} 💥`
+              ],
+              pitches: [
+                `Deals like this move fast — tap through to see current pricing and availability for ${cleanName} before the promo wraps up.${pricePhraseEn}${locPhraseEn}${linkLineEn}`,
+                `Don't miss out if ${cleanName} is on your list! Check the current offer via the link below.${pricePhraseEn}${locPhraseEn}${linkLineEn}`
+              ],
+              hashtags: `${shortTag} #DealAlert #HotOffer #TrendingFinds #ShopNow #Bargain`
+            },
+            'Aesthetic & Minimalist': {
+              hooks: [
+                `Clean & Practical: ${cleanName} 🌿`,
+                `Curated Pick — ${cleanName} ✨`,
+                `Effortless Upgrade With ${cleanName} 🤍`
+              ],
+              pitches: [
+                `Designed to blend cleanly into your daily setup, ${cleanName} offers simple, purposeful function with a refined look.${pricePhraseEn}${locPhraseEn}${linkLineEn}`,
+                `A thoughtful, uncluttered pick for anyone curating a better everyday space — ${cleanName}.${pricePhraseEn}${locPhraseEn}${linkLineEn}`
+              ],
+              hashtags: `${shortTag} #CuratedFinds #MinimalistSetup #AestheticFinds #EverydayCarry #Style`
+            },
+            'Storytelling & Warm': {
+              hooks: [
+                `Sharing a Useful Find: ${cleanName} 💛`,
+                `Why I'm Highlighting ${cleanName} ✨`,
+                `A Helpful Pick for Your List — ${cleanName} 🤍`
+              ],
+              pitches: [
+                `Sometimes the most helpful finds are items like ${cleanName} that make everyday tasks noticeably smoother. Here's the link if you want to explore the specs yourself.${pricePhraseEn}${locPhraseEn}${linkLineEn}`,
+                `If you're comparing options for ${cleanName}, take a closer look through the link below and see if it fits what you need.${pricePhraseEn}${locPhraseEn}${linkLineEn}`
+              ],
+              hashtags: `${shortTag} #HonestFinds #HelpfulTips #ProductFinds #Recommendations #ShopSmart`
+            }
+          }
+        : {
+            'Catchy & Fun': {
+              hooks: [
+                `Meet Your Next Favorite: ${cleanName} ✨`,
+                `Upgrade Your Setup With ${cleanName} 🚀`,
+                `Too Good to Pass Up: ${cleanName} 😍`
+              ],
+              pitches: [
+                `Look at that clean condition! ${cleanName} (${condition.toLowerCase()}) is ready to level up your daily routine without breaking the bank.${pricePhraseEn}${locPhraseEn} Send a quick DM before someone else claims it!`,
+                `Spotted: a total crowd-pleaser! This ${condition.toLowerCase()} ${cleanName} looks just as great in person as it does in the photo.${pricePhraseEn}${locPhraseEn} Message now to make it yours!`
+              ],
+              hashtags: `${shortTag} #ForSale #GreatDeal #MustHave #ShopSmart #Preloved`
+            },
+            'Urgent & Deal-Focused': {
+              hooks: [
+                `FLASH DEAL: ${cleanName} Priced to Move ⚡`,
+                `First Come, First Served — ${cleanName} 🔥`,
+                `Steal Alert: ${cleanName} (${condition}) 💥`
+              ],
+              pitches: [
+                `Priced for a quick sale! Letting go of ${cleanName} in ${condition.toLowerCase()} condition — you won't find value like this every day.${pricePhraseEn}${locPhraseEn} DM right now to lock it in before it's gone!`,
+                `Don't sleep on this bargain! ${cleanName} (${condition.toLowerCase()}) is ready for immediate handover.${pricePhraseEn}${locPhraseEn} Message today to grab it first!`
+              ],
+              hashtags: `${shortTag} #FlashSale #BargainHunt #FastDeal #StealDeal #ForSale`
+            },
+            'Aesthetic & Minimalist': {
+              hooks: [
+                `Clean Lines & Everyday Utility: ${cleanName} 🌿`,
+                `Curated & Minimal — ${cleanName} ✨`,
+                `Effortless Style With ${cleanName} 🤍`
+              ],
+              pitches: [
+                `Thoughtfully kept in ${condition.toLowerCase()} condition, ${cleanName} brings effortless style and everyday functionality to your space.${pricePhraseEn}${locPhraseEn} Reach out if you'd like to make it yours.`,
+                `A timeless piece ready for its next chapter. ${cleanName} (${condition.toLowerCase()}) blends seamlessly into any modern setup.${pricePhraseEn}${locPhraseEn}`
+              ],
+              hashtags: `${shortTag} #MinimalistStyle #CuratedFinds #Aesthetic #CleanDesign #ForSale`
+            },
+            'Storytelling & Warm': {
+              hooks: [
+                `Looking for a New Home: ${cleanName} 💛`,
+                `Well-Loved & Ready for Its Next Chapter ✨`,
+                `Passing On a Great Find: ${cleanName} 🤍`
+              ],
+              pitches: [
+                `This ${cleanName} has been cared for thoughtfully (${condition.toLowerCase()}) and is ready to bring just as much joy to its next owner.${pricePhraseEn}${locPhraseEn} Drop a message if you'd love to give it a new home!`,
+                `Rather than letting ${cleanName} sit unused, I'm passing this ${condition.toLowerCase()} gem along to someone who will put it to great use.${pricePhraseEn}${locPhraseEn} Feel free to DM with any questions!`
+              ],
+              hashtags: `${shortTag} #PrelovedGem #SecondLife #SustainableShopping #GoodFinds #ForSale`
+            }
+          };
 
       const group = templatesEn[vibe] || templatesEn['Catchy & Fun'];
       return {
-        detectedItem: hasName ? cleanName : 'Featured Item',
+        detectedItem: inferredName ? cleanName : (isAffiliate ? 'Affiliate Item' : 'Featured Item'),
         headline: pickRandom(group.hooks),
         salesPitch: pickRandom(group.pitches),
         hashtags: group.hashtags
@@ -1126,7 +1646,22 @@
     async function generateSalesPitch() {
       if (state.isGenerating) return;
 
-      if (!state.imageBase64) {
+      const isAffiliate = state.sourceMode === 'affiliate';
+      const parsedAffiliateUrl = isAffiliate ? normalizeAffiliateUrl(els.affiliateUrlInput.value) : null;
+
+      if (isAffiliate) {
+        if (!parsedAffiliateUrl && !els.itemNotes.value.trim()) {
+          showToast('Please paste an affiliate link (or enter an item name/hint) first!', 'error');
+          els.affiliateUrlInput.classList.add('border-rose-500');
+          setTimeout(() => els.affiliateUrlInput.classList.remove('border-rose-500'), 1500);
+          return;
+        }
+        if (parsedAffiliateUrl && (!state.extractedLinkMeta || state.extractedLinkMeta.url !== parsedAffiliateUrl.href)) {
+          await scanAffiliateLink(true);
+        } else if (!state.imageDataUrl && state.extractedLinkMeta?.image) {
+          await downloadAffiliateImageToCard(state.extractedLinkMeta.image);
+        }
+      } else if (!state.imageBase64) {
         showToast('Please upload a picture of your item first (or try the sample photo)!', 'error');
         els.dropZone.classList.add('border-rose-500');
         setTimeout(() => els.dropZone.classList.remove('border-rose-500'), 1500);
@@ -1137,7 +1672,7 @@
       state.isGenerating = true;
       els.generatePitchBtn.disabled = true;
       els.generateBtnIcon.className = 'fa-solid fa-spinner fa-spin';
-      els.generateBtnText.textContent = 'Analyzing Photo & Crafting Pitch...';
+      els.generateBtnText.textContent = isAffiliate ? 'Detecting Item & Writing Pitch...' : 'Analyzing Photo & Crafting Pitch...';
 
       const priceVal = els.itemPrice.value.trim();
       const conditionVal = els.itemCondition.value;
@@ -1145,6 +1680,8 @@
       const contactVal = els.itemContact.value.trim();
       const notesVal = els.itemNotes.value.trim();
       const languageVal = els.itemLanguage.value;
+      const affiliateHref = parsedAffiliateUrl ? parsedAffiliateUrl.href : '';
+      const meta = state.extractedLinkMeta || {};
 
       const isLocalFile = window.location.protocol === 'file:';
       const activeApiKey = (state.userApiKey || '').trim();
@@ -1152,6 +1689,9 @@
 
       const applyBuiltInFallback = (toastMsg, toastType = 'info', showBanner = true) => {
         const offlineResult = generateBuiltInSmartPitch({
+          isAffiliate,
+          affiliateUrl: affiliateHref,
+          linkMeta: meta,
           itemHint: notesVal,
           price: priceVal,
           condition: conditionVal,
@@ -1176,19 +1716,30 @@
         await new Promise((r) => setTimeout(r, 380));
         applyBuiltInFallback(
           provider === 'builtin'
-            ? 'Sales pitch crafted with Built-In Offline Engine!'
-            : 'Sales pitch crafted! Choose Ollama (Offline) or Gemini in AI Settings for photo vision.',
+            ? 'Sales pitch crafted with Built-In Engine!'
+            : 'Sales pitch crafted! Choose Ollama or Gemini in AI Settings for AI product detection.',
           'success',
           provider !== 'builtin'
         );
         state.isGenerating = false;
         els.generatePitchBtn.disabled = false;
         els.generateBtnIcon.className = 'fa-solid fa-rotate';
-        els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+        updateGenerateButtonLabel();
         return;
       }
 
-      const systemPrompt = `You are an elite social media copywriter and e-commerce seller assistant.
+      const systemPrompt = isAffiliate
+        ? `You are an elite social media affiliate copywriter and product detector.
+Identify the product being promoted from the affiliate URL, URL path/query clues, page metadata, and optional user hint.
+Write the entire response in ${languageVal}.
+Then craft a persuasive, engaging, ready-to-post affiliate promotion pitch for social media (Instagram, Facebook, WhatsApp, TikTok, X).
+Match the requested selling vibe strictly:
+- "Catchy & Fun": Energetic, playful, punchy, uses 2-3 tasteful emojis.
+- "Urgent & Deal-Focused": High FOMO, value-driven, highlights why buyers should check the deal now.
+- "Aesthetic & Minimalist": Clean, stylish, curated lifestyle vibe, subtle emojis.
+- "Storytelling & Warm": Relatable, friendly, helpful recommendation feel.
+Keep the sales pitch crisp (2 to 4 sentences). Do NOT invent specific prices or discounts unless provided.`
+        : `You are an elite social media copywriter and e-commerce seller assistant.
 Analyze the user's uploaded item photo carefully. Identify what the item is (brand, style, color, key visible features, and benefits).
 Write the entire response in ${languageVal}.
 Then write a creative, high-converting, ready-to-post sales pitch tailored for social media (Instagram, Facebook Marketplace, WhatsApp Status, TikTok, Carousell).
@@ -1199,7 +1750,21 @@ Match the requested selling vibe strictly:
 - "Storytelling & Warm": Relatable, friendly, passing a loved gem to its next happy owner.
 Keep the sales pitch crisp (2 to 4 persuasive sentences) so it reads effortlessly on mobile screens.`;
 
-      const userPrompt = `Inspect this item photo and generate a creative sales post in ${languageVal}.
+      const userPrompt = isAffiliate
+        ? `Detect the item from this affiliate link and generate a creative affiliate sales post in ${languageVal}.
+Affiliate URL: ${affiliateHref || 'Not provided'}
+Store / Domain Clue: ${meta.hostname || 'Unknown'}
+URL Path / Query Clue: ${meta.slugHint || 'None'}
+Fetched Page Title: ${meta.title || 'None'}
+Fetched Page Description: ${meta.description || 'None'}
+User Item Hint / Notes: ${notesVal || 'None provided — detect item from the link and clues!'}
+Selected Vibe: ${state.selectedVibe}
+Optional Details:
+- Price / Promo Tag: ${priceVal || 'Not specified'}
+- Offer / Condition: ${conditionVal}
+- Delivery / Location: ${locationVal || 'Not specified'}
+- CTA Label: ${contactVal || 'Not specified'}`
+        : `Inspect this item photo and generate a creative sales post in ${languageVal}.
 Selected Vibe: ${state.selectedVibe}
 Optional Seller Details provided:
 - Price: ${priceVal || 'Not specified (do not invent a price)'}
@@ -1208,10 +1773,18 @@ Optional Seller Details provided:
 - Contact Info: ${contactVal || 'Not specified'}
 - Seller Hint/Item Name: ${notesVal || 'None provided — identify item directly from the image!'}`;
 
-      // MODE B: LOCAL OFFLINE OLLAMA VISION API
+      // MODE B: LOCAL OFFLINE OLLAMA API
       if (provider === 'ollama') {
         const baseUrl = (state.ollamaUrl || 'http://localhost:11434').replace(/\/+$/, '');
         const model = (state.ollamaModel || 'llava').trim();
+
+        const userMsg = {
+          role: 'user',
+          content: userPrompt
+        };
+        if (state.imageBase64) {
+          userMsg.images = [state.imageBase64];
+        }
 
         const ollamaPayload = {
           model,
@@ -1222,11 +1795,7 @@ Optional Seller Details provided:
               role: 'system',
               content: `${systemPrompt}\nRespond strictly in valid JSON with exact keys: "detectedItem", "headline", "salesPitch", "hashtags".`
             },
-            {
-              role: 'user',
-              content: userPrompt,
-              images: [state.imageBase64]
-            }
+            userMsg
           ]
         };
 
@@ -1245,7 +1814,7 @@ Optional Seller Details provided:
           const rawContent = data?.message?.content || '';
           const parsed = parseModelJson(rawContent);
           applyAiResult(parsed, `Ollama (${model})`);
-          showToast(`Ollama (${model}) analyzed your photo offline!`, 'success');
+          showToast(`Ollama (${model}) generated your pitch!`, 'success');
         } catch (err) {
           const detail = err?.message || String(err);
           applyBuiltInFallback(
@@ -1257,25 +1826,27 @@ Optional Seller Details provided:
           state.isGenerating = false;
           els.generatePitchBtn.disabled = false;
           els.generateBtnIcon.className = 'fa-solid fa-rotate';
-          els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+          updateGenerateButtonLabel();
         }
         return;
       }
 
-      // MODE C: GOOGLE GEMINI CLOUD VISION API
+      // MODE C: GOOGLE GEMINI CLOUD API
+      const parts = [{ text: userPrompt }];
+      if (state.imageBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: state.imageMimeType || 'image/jpeg',
+            data: state.imageBase64
+          }
+        });
+      }
+
       const payload = {
         contents: [
           {
             role: 'user',
-            parts: [
-              { text: userPrompt },
-              {
-                inlineData: {
-                  mimeType: state.imageMimeType || 'image/jpeg',
-                  data: state.imageBase64
-                }
-              }
-            ]
+            parts
           }
         ],
         systemInstruction: {
@@ -1288,7 +1859,7 @@ Optional Seller Details provided:
             properties: {
               detectedItem: {
                 type: 'STRING',
-                description: 'Short 2-5 word name of the item identified in the photo'
+                description: 'Short 2-6 word name of the item identified'
               },
               headline: {
                 type: 'STRING',
@@ -1333,7 +1904,12 @@ Optional Seller Details provided:
 
         const parsed = parseModelJson(rawText);
         applyAiResult(parsed, 'Gemini');
-        showToast(`Gemini (${modelName}) analyzed your photo and created the sales pitch!`, 'success');
+        showToast(
+          isAffiliate
+            ? `Gemini (${modelName}) detected "${parsed.detectedItem}" and wrote the affiliate pitch!`
+            : `Gemini (${modelName}) analyzed your photo and created the sales pitch!`,
+          'success'
+        );
       } catch (error) {
         const detail = error?.message || String(error);
         applyBuiltInFallback(
@@ -1345,27 +1921,39 @@ Optional Seller Details provided:
         state.isGenerating = false;
         els.generatePitchBtn.disabled = false;
         els.generateBtnIcon.className = 'fa-solid fa-rotate';
-        els.generateBtnText.textContent = 'Regenerate Sales Pitch';
+        updateGenerateButtonLabel();
       }
     }
 
     // ==========================================
-    // 6. PROMO CARD LIVE SYNC & THEME STYLING
+    // 8. PROMO CARD LIVE SYNC & THEME STYLING
     // ==========================================
     function syncPromoCardLive() {
+      const isAffiliate = state.sourceMode === 'affiliate';
       const price = els.itemPrice.value.trim();
       const condition = els.itemCondition.value;
       const location = els.itemLocation.value.trim();
       const contact = els.itemContact.value.trim();
       const headline = els.headlineOutput.value.trim() || 'Special Item For Sale ✨';
       const pitch = els.pitchOutput.value.trim();
+      const linkHost = state.extractedLinkMeta?.hostname || '';
 
       els.cardConditionText.textContent = condition;
-      els.cardPriceBadge.textContent = price || 'FOR SALE';
+      els.cardPriceBadge.textContent = price || (isAffiliate ? 'HOT PICK' : 'FOR SALE');
       els.cardHeadlineText.textContent = headline;
       els.cardBodyText.textContent = pitch;
-      els.cardLocationText.textContent = location || 'DM for meetup / delivery';
-      els.cardContactText.textContent = contact || 'DM to grab yours!';
+
+      if (isAffiliate) {
+        els.cardLocationIcon.className = 'fa-solid fa-link text-indigo-400 shrink-0';
+        els.cardLocationText.textContent = location || (linkHost ? `Link: ${linkHost}` : 'Affiliate link ready');
+        els.cardContactIcon.className = 'fa-solid fa-bag-shopping text-emerald-400 shrink-0';
+        els.cardContactText.textContent = contact || 'Tap link to shop';
+      } else {
+        els.cardLocationIcon.className = 'fa-solid fa-location-dot text-rose-400 shrink-0';
+        els.cardLocationText.textContent = location || 'DM for meetup / delivery';
+        els.cardContactIcon.className = 'fa-brands fa-whatsapp text-emerald-400 shrink-0';
+        els.cardContactText.textContent = contact || 'DM to grab yours!';
+      }
 
       applyCardThemeStyles();
     }
@@ -1374,7 +1962,6 @@ Optional Seller Details provided:
       const theme = state.cardTheme;
       const card = els.promoCardPreview;
 
-      // Reset classes
       card.className = 'relative rounded-2xl overflow-hidden shadow-2xl border transition-all duration-300';
 
       if (theme === 'dark') {
@@ -1399,7 +1986,7 @@ Optional Seller Details provided:
     }
 
     // ==========================================
-    // 7. HTML5 CANVAS HIGH-RES PROMO CARD RENDERER
+    // 9. HTML5 CANVAS HIGH-RES PROMO CARD RENDERER
     // ==========================================
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
       const words = text.split(/\s+/);
@@ -1432,20 +2019,20 @@ Optional Seller Details provided:
     async function renderPromoCardToBlob() {
       const canvas = els.exportCanvas;
       const W = 1080;
-      const H = 1350; // 4:5 Instagram / Facebook / WhatsApp optimal portrait aspect ratio
+      const H = 1350;
       canvas.width = W;
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
+      const isAffiliate = state.sourceMode === 'affiliate';
       const theme = state.cardTheme;
-      const price = els.itemPrice.value.trim() || 'FOR SALE';
+      const price = els.itemPrice.value.trim() || (isAffiliate ? 'HOT PICK' : 'FOR SALE');
       const condition = els.itemCondition.value.toUpperCase();
       const headline = els.headlineOutput.value.trim() || 'Special Item For Sale ✨';
       const body = els.pitchOutput.value.trim();
-      const location = els.itemLocation.value.trim() || 'DM for meetup / delivery';
-      const contact = els.itemContact.value.trim() || 'DM to grab yours!';
+      const location = els.itemLocation.value.trim() || (isAffiliate ? 'Online Store' : 'DM for meetup / delivery');
+      const contact = els.itemContact.value.trim() || (isAffiliate ? 'Tap link to shop' : 'DM to grab yours!');
 
-      // 1. Background Fill
       if (theme === 'dark') {
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
         bgGrad.addColorStop(0, '#0f172a');
@@ -1465,7 +2052,6 @@ Optional Seller Details provided:
 
       const pad = 64;
 
-      // 2. Top Condition Pill & Price Badge
       ctx.font = '700 24px Inter, sans-serif';
       const condMetrics = ctx.measureText(condition);
       const condW = condMetrics.width + 56;
@@ -1493,7 +2079,6 @@ Optional Seller Details provided:
       ctx.textAlign = 'left';
       ctx.fillText(condition, pad + 28, pad + condH / 2 + 1);
 
-      // Price Badge (Top Right)
       ctx.font = '800 34px "Plus Jakarta Sans", Inter, sans-serif';
       const priceMetrics = ctx.measureText(price);
       const priceW = priceMetrics.width + 64;
@@ -1518,7 +2103,6 @@ Optional Seller Details provided:
       ctx.textAlign = 'center';
       ctx.fillText(price, priceX + priceW / 2, pad - 5 + priceH / 2 + 2);
 
-      // 3. Item Image Box
       const imgBoxY = pad + 92;
       const imgBoxW = W - pad * 2;
       const imgBoxH = 680;
@@ -1540,21 +2124,22 @@ Optional Seller Details provided:
         const drawY = imgBoxY + (imgBoxH - drawH) / 2;
         ctx.drawImage(img, drawX, drawY, drawW, drawH);
       } else {
-        ctx.fillStyle = theme === 'minimal' ? '#94a3b8' : '#475569';
-        ctx.font = '600 30px Inter, sans-serif';
+        ctx.fillStyle = theme === 'minimal' ? '#64748b' : '#94a3b8';
+        ctx.font = '700 32px "Plus Jakarta Sans", Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Item Photo Preview', W / 2, imgBoxY + imgBoxH / 2);
+        const label = isAffiliate
+          ? (els.itemNotes.value.trim() || state.extractedLinkMeta?.hostname || 'Affiliate Item Pick')
+          : 'Item Photo Preview';
+        ctx.fillText(label, W / 2, imgBoxY + imgBoxH / 2, imgBoxW - 80);
       }
       ctx.restore();
 
-      // Subtle border around image box
       ctx.beginPath();
       ctx.roundRect(pad, imgBoxY, imgBoxW, imgBoxH, 32);
       ctx.strokeStyle = theme === 'minimal' ? '#e7e5e4' : 'rgba(255, 255, 255, 0.14)';
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // 4. Headline & Sales Pitch Text
       let textY = imgBoxY + imgBoxH + 62;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -1568,7 +2153,6 @@ Optional Seller Details provided:
       ctx.fillStyle = theme === 'minimal' ? '#475569' : 'rgba(241, 245, 249, 0.88)';
       wrapCanvasText(ctx, body, pad, textY, imgBoxW, 42, 4);
 
-      // 5. Bottom Footer Divider & Contact/Location Info
       const footerY = H - pad - 44;
       ctx.beginPath();
       ctx.moveTo(pad, footerY - 36);
@@ -1580,11 +2164,11 @@ Optional Seller Details provided:
       ctx.font = '600 26px Inter, sans-serif';
       ctx.fillStyle = theme === 'minimal' ? '#334155' : '#e2e8f0';
       ctx.textAlign = 'left';
-      ctx.fillText(`📍 ${location}`, pad, footerY + 8, imgBoxW * 0.52);
+      ctx.fillText(`${isAffiliate ? '🔗' : '📍'} ${location}`, pad, footerY + 8, imgBoxW * 0.52);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme === 'dark' ? '#6ee7b7' : (theme === 'minimal' ? '#059669' : '#fde68a');
-      ctx.fillText(`💬 ${contact}`, W - pad, footerY + 8, imgBoxW * 0.45);
+      ctx.fillText(`${isAffiliate ? '🛍️' : '💬'} ${contact}`, W - pad, footerY + 8, imgBoxW * 0.45);
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => resolve(blob), 'image/png');
@@ -1603,15 +2187,17 @@ Optional Seller Details provided:
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
         showToast('Promo card downloaded as PNG!', 'success');
-      } catch (err) {
+      } catch {
         showToast('Failed to generate PNG image.', 'error');
       }
     }
 
     // ==========================================
-    // 8. FULL CAPTION BUILDER & SOCIAL SHARING
+    // 10. FULL CAPTION BUILDER & SOCIAL SHARING
     // ==========================================
     function buildFullSocialCaption() {
+      const isAffiliate = state.sourceMode === 'affiliate';
+      const parsedUrl = isAffiliate ? normalizeAffiliateUrl(els.affiliateUrlInput.value) : null;
       const headline = els.headlineOutput.value.trim();
       const pitch = els.pitchOutput.value.trim();
       const price = els.itemPrice.value.trim();
@@ -1624,14 +2210,27 @@ Optional Seller Details provided:
       if (headline) lines.push(headline);
       if (pitch) lines.push('', pitch);
 
+      if (isAffiliate && parsedUrl) {
+        const pitchAlreadyHasLink = pitch.includes(parsedUrl.href);
+        if (!pitchAlreadyHasLink) {
+          lines.push('', `🔗 Link: ${parsedUrl.href}`);
+        }
+      }
+
       const meta = [];
-      if (price) meta.push(`💰 Price: ${price}`);
-      if (condition) meta.push(`✨ Condition: ${condition}`);
-      if (location) meta.push(`📍 Location/Delivery: ${location}`);
-      if (contact) meta.push(`📲 Contact: ${contact}`);
+      if (price) meta.push(`💰 Price / Deal: ${price}`);
+      if (!isAffiliate && condition) meta.push(`✨ Condition: ${condition}`);
+      if (location) meta.push(`${isAffiliate ? '🚚' : '📍'} ${location}`);
+      if (contact) meta.push(`${isAffiliate ? '🛍️' : '📲'} ${contact}`);
 
       if (meta.length > 0) {
         lines.push('', ...meta);
+      }
+
+      if (isAffiliate && parsedUrl && els.includeAffiliateDisclosure.checked) {
+        lines.push('', els.itemLanguage.value === 'Bahasa Melayu'
+          ? '(Pautan afiliasi: saya mungkin menerima komisen kecil tanpa kos tambahan kepada anda.)'
+          : '(Affiliate link: I may earn a small commission at no extra cost to you.)');
       }
 
       if (hashtags) {
@@ -1643,7 +2242,6 @@ Optional Seller Details provided:
 
     function copyFullCaption() {
       const text = buildFullSocialCaption();
-      // Reliable iFrame-compatible clipboard copy using document.execCommand('copy')
       const tempArea = document.createElement('textarea');
       tempArea.value = text;
       tempArea.style.position = 'fixed';
@@ -1653,7 +2251,7 @@ Optional Seller Details provided:
       try {
         document.execCommand('copy');
         showToast('Full sales caption copied to clipboard!', 'success');
-      } catch (err) {
+      } catch {
         showToast('Could not copy automatically. Please select and copy text.', 'error');
       }
       document.body.removeChild(tempArea);
@@ -1661,7 +2259,7 @@ Optional Seller Details provided:
 
     async function shareViaWebShareAPI() {
       const fullText = buildFullSocialCaption();
-      const title = els.headlineOutput.value.trim() || 'Item For Sale';
+      const title = els.headlineOutput.value.trim() || 'Item Promo';
 
       if (navigator.share) {
         try {
@@ -1699,7 +2297,6 @@ Optional Seller Details provided:
       const encodedText = encodeURIComponent(fullText);
       const currentUrl = encodeURIComponent(window.location.href);
 
-      // Copy caption first so user always has it ready even on platforms like Facebook/Instagram
       copyFullCaption();
 
       let shareUrl = '';
@@ -1719,9 +2316,19 @@ Optional Seller Details provided:
     }
 
     // ==========================================
-    // 9. EVENT LISTENERS & INITIALIZATION
+    // 11. EVENT LISTENERS & INITIALIZATION
     // ==========================================
-    // Upload click & drag-and-drop
+    els.sourceModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setSourceMode(btn.dataset.mode));
+    });
+
+    els.scanAffiliateLinkBtn.addEventListener('click', () => scanAffiliateLink(false));
+
+    els.attachPhotoFromAffiliateBtn.addEventListener('click', () => {
+      els.photoSourcePanel.classList.remove('hidden');
+      els.imageInput.click();
+    });
+
     els.dropZone.addEventListener('click', () => els.imageInput.click());
     els.imageInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) {
@@ -1746,7 +2353,6 @@ Optional Seller Details provided:
       }
     });
 
-    // Vibe Selector Buttons
     els.vibeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         els.vibeButtons.forEach((b) => {
@@ -1757,7 +2363,6 @@ Optional Seller Details provided:
       });
     });
 
-    // Promo Card Theme Buttons
     els.themeButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         els.themeButtons.forEach((b) => {
@@ -1769,29 +2374,27 @@ Optional Seller Details provided:
       });
     });
 
-    // Live Sync Listeners on Inputs
     [
       els.itemPrice,
       els.itemCondition,
       els.itemLocation,
       els.itemContact,
       els.headlineOutput,
-      els.pitchOutput
+      els.pitchOutput,
+      els.affiliateUrlInput,
+      els.itemNotes
     ].forEach((inputEl) => {
       inputEl.addEventListener('input', syncPromoCardLive);
       inputEl.addEventListener('change', syncPromoCardLive);
     });
 
-    // AI Generate Button
     els.generatePitchBtn.addEventListener('click', generateSalesPitch);
 
-    // Download & Share Buttons
     els.downloadCardBtn.addEventListener('click', downloadPromoCard);
     els.copyCaptionBtn.addEventListener('click', copyFullCaption);
     els.nativeShareBtn.addEventListener('click', shareViaWebShareAPI);
     els.demoSampleBtn.addEventListener('click', loadSampleDemoPhoto);
 
-    // API Key & AI Provider Modal Listeners
     els.apiSettingsBtn.addEventListener('click', openApiModal);
     els.bannerOpenSettingsBtn.addEventListener('click', openApiModal);
     els.closeApiModalBtn.addEventListener('click', closeApiModal);
@@ -1874,25 +2477,30 @@ Optional Seller Details provided:
       state.imageMimeType = null;
       state.imageDataUrl = null;
       state.imageElement = null;
+      state.extractedLinkMeta = null;
       els.imageInput.value = '';
+      els.affiliateUrlInput.value = '';
+      els.affiliateLinkHint.textContent = 'Downloads the product photo for your promo card automatically. If a store blocks direct scraping, you can also tap "Upload / Change Card Photo".';
+      els.affiliateLinkHint.className = 'text-[11px] text-slate-400 mt-1.5';
       els.itemPrice.value = '';
+      els.itemCondition.value = state.sourceMode === 'affiliate' ? 'Affiliate Pick' : 'Like New';
       els.itemLocation.value = '';
       els.itemContact.value = '';
       els.itemNotes.value = '';
       els.detectedItemBadge.classList.add('hidden');
       els.headlineOutput.value = 'Upgrade Your Everyday Setup ✨';
-      els.pitchOutput.value = 'Upload a photo of your item and hit "Generate Sales Pitch" — our AI will inspect your picture and craft a scroll-stopping sentence ready for WhatsApp, Instagram, TikTok, or Facebook Marketplace!';
-      els.hashtagsOutput.value = '#ForSale #Preloved #GreatDeal #MustHave #ShopLocal';
+      els.pitchOutput.value = 'Upload a photo or paste an affiliate link and hit Generate — AI will detect the item and craft a scroll-stopping promo pitch ready for WhatsApp, Instagram, TikTok, or Facebook!';
+      els.hashtagsOutput.value = '#ForSale #GreatDeal #MustHave #ShopSmart #Recommendations';
       els.generateBtnIcon.className = 'fa-solid fa-wand-magic-sparkles';
-      els.generateBtnText.textContent = 'Generate Sales Pitch from Photo';
       updateImageUI();
+      updateGenerateButtonLabel();
       syncPromoCardLive();
       showToast('Workspace cleared.', 'info');
     });
 
-    // Initialize preview on load
     window.addEventListener('DOMContentLoaded', () => {
       updateApiKeyIndicator();
+      setSourceMode('photo');
       syncPromoCardLive();
     });
   </script>
